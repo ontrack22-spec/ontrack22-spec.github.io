@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102c34"><title>Ontrack | سجل صيانة السيارة</title><link rel="manifest" href="./app.webmanifest?v=20"><link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./style.css?v=31"><script defer src="./brand-logos.js?v=29"></script><script defer src="./car-models.js?v=31"></script><script defer src="./app.js?v=31"></script></head><body>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102c34"><title>Ontrack | سجل صيانة السيارة</title><link rel="manifest" href="./app.webmanifest?v=20"><link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./style.css?v=32"><script defer src="./brand-logos.js?v=29"></script><script defer src="./car-models.js?v=31"></script><script defer src="./app.js?v=32"></script></head><body>
 <main><div id="view-home"><header class="home-hero"><h1>سجل صيانة السيارة</h1><p>كل صيانة وتكلفتها في مكان واحد</p></header>
 <section class="vehicle-systems" aria-label="أنظمة العربية">
 <div class="vehicle-heading"><span class="vehicle-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 10 1.5-4a2 2 0 0 1 1.9-1.3h9.2A2 2 0 0 1 18.5 6l1.5 4M5 17v2m14-2v2M3 12a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM7 13.5h.01m10 0h.01"/></svg></span><div><p class="vehicle-kicker">العربية الحالية</p><h2 id="active-car">العربية الأولى</h2></div></div>
@@ -18,11 +18,6 @@
 <div class="controls"><button type="submit" id="save" disabled>حفظ الصيانة</button><button type="button" class="light" id="cancel" hidden>إلغاء التعديل</button></div><p id="form-status" role="status"></p></form></dialog>
 <dialog id="record-dialog" class="maintenance-dialog" aria-labelledby="record-name"><div class="dialog-heading"><h2 id="record-name">بيانات الصيانة</h2><button type="button" class="light close-dialog" id="record-close" aria-label="إغلاق بيانات الصيانة">×</button></div><ol id="record-jobs" hidden aria-label="بنود الصيانة"></ol><dl id="record-fields"></dl><div class="controls" id="record-controls"></div><p id="record-status" role="status"></p></dialog></div>
 <section id="view-cars" class="panel tab-panel" hidden><div class="eyebrow page-kicker">دفتر العربية</div><h1>السيارات</h1><p>اختار العربية اللي عايز تشوف أو تسجّل صيانتها.</p><ul id="car-list" class="car-list"></ul><form id="car-form" class="new-car"><label>اسم العربية <input id="car-name" required maxlength="60" placeholder="مثلاً: لانسر ٢٠١٣"></label><button id="car-add" type="submit" disabled>إضافة عربية</button></form><p id="car-status" class="status" role="status"></p></section>
-<dialog id="car-rename-dialog" class="maintenance-dialog" aria-labelledby="car-rename-title">
-<form id="car-rename-form"><h2 id="car-rename-title">تعديل اسم العربية</h2>
-<label>اسم العربية الجديد <input id="car-rename-name" maxlength="120" required></label>
-<div class="controls"><button type="submit" id="car-rename-save">حفظ الاسم</button><button type="button" class="light" id="car-rename-cancel">إلغاء</button></div>
-<p class="status" id="car-rename-error" role="alert"></p></form></dialog>
 <dialog id="car-details-dialog" class="maintenance-dialog" aria-labelledby="car-details-title">
 <h2 id="car-details-title">بيانات السيارة</h2><p id="car-details-name" class="car-details-name"></p>
 <form id="car-details-form">

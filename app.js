@@ -64,37 +64,6 @@ function button(txt,css,act){const b=document.createElement('button');b.type='bu
 function p(tag,txt,css){const n=document.createElement(tag);n.textContent=txt;if(css)n.className=css;return n}
 const defaultCarName='العربية الأولى';
 function listedCars(){return [cars.find(car=>car.id===0)??{id:0,name:defaultCarName},...cars.filter(car=>car.id!==0)]}
-const carRename=el('car-rename-dialog'), renameField=el('car-rename-name'), renameSave=el('car-rename-save'), renameCancel=el('car-rename-cancel'), renameError=el('car-rename-error');
-let renameCarId=null;
-function openRename(car){
- if(!storageReady||busy)return;
- renameCarId=car.id;renameField.value=car.name;renameError.textContent='';
- carRename.showModal();renameField.focus();renameField.select();
-}
-renameCancel.onclick=()=>{if(!renameSave.disabled)carRename.close()};
-carRename.addEventListener('cancel',event=>{if(renameSave.disabled)event.preventDefault()});
-el('car-rename-form').addEventListener('submit',async event=>{
- event.preventDefault();
- if(!db||busy||renameCarId===null)return;
- const name=renameField.value.trim(),id=renameCarId;
- if(!name||name.length>120){renameError.textContent='اكتب اسم العربية في حدود ١٢٠ حرف.';return}
- if(listedCars().some(car=>car.id!==id&&car.name===name)){renameError.textContent='الاسم ده موجود بالفعل.';return}
- const car=cars.find(car=>car.id===id);
- if(!car&&id!==0)return;
- const updated={...car,id,name};
- busy=true;renameSave.disabled=renameCancel.disabled=true;
- try{
-  if(id===0&&name===defaultCarName&&!Object.keys(cleanCarDetails(updated)).length){
-   await transact('readwrite',store=>store.delete(0),'cars');cars=cars.filter(item=>item.id!==0);
-  }else{
-   await transact('readwrite',store=>store.put(updated),'cars');
-   cars=car?cars.map(item=>item.id===id?updated:item):[updated,...cars];
-  }
-  carRename.close();renderCars();el('export').disabled=!cars.length&&!allRows.length;el('car-status').textContent='تم تعديل اسم العربية.';
-  el('car-list').querySelector('[data-car-id="'+id+'"]')?.focus();
- }catch{renameError.textContent='الاسم ما اتحفظش. جرّب تاني.'}
- finally{busy=false;renameSave.disabled=renameCancel.disabled=false}
-});
 const carDetailLimits={type:80,model:100,modelYear:4,plate:30,ownerPhone:30};
 function cleanCarDetails(input){
  const details={};
@@ -305,9 +274,12 @@ carDetailsForm.addEventListener('submit',async event=>{
 function renderCars(){
  const list=listedCars();
  el('car-list').replaceChildren(...list.map(car=>{
-  const li=p('li',''), name=p('strong',car.name), actions=p('div','','car-actions');
-  const rename=button('تعديل الاسم','light car-rename-button',()=>openRename(car));
-  rename.dataset.carId=String(car.id);rename.setAttribute('aria-label','تعديل اسم '+car.name);
+  const li=p('li',''), identity=p('div','','car-list-identity'), actions=p('div','','car-actions');
+  const make=p('strong',car.type?.trim()||car.name);
+  make.dir='auto';identity.append(make);
+  if(car.model?.trim()){
+   const model=p('small',car.model,'car-list-model');model.dir='auto';identity.append(model);
+  }
   if(car.id===activeCar)actions.append(p('small','محددة حاليًا'));
   else actions.append(button('اختيار','light',async()=>{
    if(busy)return;
@@ -317,7 +289,7 @@ function renderCars(){
   const settings=button('','light car-settings',()=>openCarDetails(car));
   settings.dataset.detailsId=String(car.id);settings.setAttribute('aria-label','بيانات العربية: '+car.name);settings.title='بيانات العربية';
   settings.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.75h1.45l.56 2.21 1.63.68 1.96-1.17 2.05 2.05-1.17 1.96.68 1.63 2.21.56v2.66l-2.21.56-.68 1.63 1.17 1.96-2.05 2.05-1.96-1.17-1.63.68-.56 2.21h-2.9l-.56-2.21-1.63-.68-1.96 1.17-2.05-2.05 1.17-1.96-.68-1.63-2.21-.56v-2.66l2.21-.56.68-1.63-1.17-1.96L6.4 4.47l1.96 1.17 1.63-.68.56-2.21z"/><circle cx="12" cy="12" r="3"/></svg>';
-  actions.append(rename,settings);li.append(name,actions);return li;
+  actions.append(settings);li.append(identity,actions);return li;
  }));
  el('active-car').textContent=(list.find(car=>car.id===activeCar)??list[0]).name;
 }

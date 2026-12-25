@@ -154,7 +154,9 @@ body:has(.maintenance-dialog[open]){overflow:hidden}
 .pwa-tools .install-help{margin:10px 0 0;color:#21564f;font-size:.88rem}
 
 .car-list li{flex-wrap:wrap}
-.car-list li>strong{flex:1 1 110px;min-width:0}
+.car-list-identity{flex:1 1 110px;min-width:0;display:grid;justify-items:start;gap:3px;line-height:1.35}
+.car-list-identity strong,.car-list-identity .car-list-model{max-width:100%;overflow-wrap:anywhere}
+.car-list-identity .car-list-model{font-size:.82rem;color:#4c6567}
 .car-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .car-actions button{font-size:.84rem}
 
