@@ -126,14 +126,14 @@ async function fetchCarTypes(){
  try{
   const res=await fetch(url,{cache:'no-cache',credentials:'omit',signal:AbortSignal.timeout(5000)});
   if(!res.ok||!res.headers.get('content-type')?.startsWith('text/plain'))throw Error('catalog');
-  const types=parseCarTypes(await res.text());
-  if(!types.length)throw Error('catalog');
+  const raw=await res.text();
+  const types=parseCarTypes(raw);
+  if(!types.length&&!raw.split(/\r?\n/).some(line=>line.trim()==='# ontrack-catalog-empty'))throw Error('catalog');
   carTypeOptions=types;
   try{localStorage.setItem(carTypesCacheKey,types.join('\n'))}catch{}
   return;
  }catch{}
- try{carTypeOptions=parseCarTypes(localStorage.getItem(carTypesCacheKey)||'')}catch{}
- if(carTypeOptions.length)return;
+ try{const cached=localStorage.getItem(carTypesCacheKey);if(cached!==null){carTypeOptions=parseCarTypes(cached);return}}catch{}
  try{
   const res=await fetch('./vehicle-types.txt',{cache:'no-cache'});
   if(res.ok&&!res.headers.get('content-type')?.includes('text/html'))carTypeOptions=parseCarTypes(await res.text());

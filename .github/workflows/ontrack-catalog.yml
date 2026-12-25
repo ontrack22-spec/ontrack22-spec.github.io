@@ -9,13 +9,14 @@ on:
         options:
           - "إضافة نوع"
           - "تعديل اسم نوع"
+          - "حذف نوع"
       current_type:
-        description: "الاسم الحالي (للتعديل فقط، زي ما هو مكتوب في القائمة)"
+        description: "الاسم الحالي (للتعديل أو الحذف، زي ما هو مكتوب في القائمة)"
         required: false
         type: string
       new_type:
-        description: "الاسم الجديد لنوع السيارة (بدون بيانات شخصية)"
-        required: true
+        description: "الاسم الجديد (للإضافة أو التعديل فقط، وسيبه فاضي للحذف)"
+        required: false
         type: string
 permissions: {}
 concurrency:
@@ -59,7 +60,7 @@ jobs:
           old = os.environ['CURRENT_TYPE'].strip()
           new = os.environ['NEW_TYPE'].strip()
           def fail(note): raise SystemExit(note)
-          if not new or len(new) > 80 or new.startswith('#') or new == '__custom__' or len(new.splitlines()) != 1:
+          if op in ('إضافة نوع', 'تعديل اسم نوع') and (not new or len(new) > 80 or new.startswith('#') or new == '__custom__' or len(new.splitlines()) != 1):
               fail('اكتب اسم النوع في سطر واحد وبحد أقصى ٨٠ حرف.')
           p = Path('vehicle-types.txt')
           lines = p.read_text(encoding='utf-8').splitlines()
@@ -79,8 +80,19 @@ jobs:
               if any(x.casefold() == new.casefold() and x != old for x in types):
                   fail('في نوع تاني بالاسم ده.')
               lines[matching[0]] = new
+          elif op == 'حذف نوع':
+              if new:
+                  fail('سيب الاسم الجديد فاضي عند الحذف.')
+              matching = [i for i, x in enumerate(lines) if x.strip() == old and not x.strip().startswith('#')]
+              if not old or len(matching) != 1:
+                  fail('النوع المطلوب حذفه مش موجود أو مكرر. انسخ الاسم من القائمة.')
+              del lines[matching[0]]
           else:
-              fail('اختار الإضافة أو التعديل.')
+              fail('اختار الإضافة أو التعديل أو الحذف.')
+          marker = '# ontrack-catalog-empty'
+          lines = [line for line in lines if line.strip() != marker]
+          if not any(line.strip() and not line.strip().startswith('#') for line in lines):
+              lines.append(marker)
           p.write_text('\n'.join(lines) + '\n', encoding='utf-8')
           PY
           if ! git diff --quiet -- vehicle-types.txt; then
