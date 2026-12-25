@@ -139,9 +139,9 @@ function pendingScheduleLinks(job){
 function renderServiceSuggestions(context=null,candidates=null){
  const mileage=norm(field('km').value);
  if(!/^[0-9]{1,9}$/.test(mileage)){
-  suggestionPanel.hidden=true;suggestionCards.hidden=true;suggestionCards.replaceChildren();return;
+  suggestionSummary.textContent='اكتب قراءة العداد واختار الجدول المطابق عشان تظهر الاقتراحات.';
+  suggestionCards.hidden=true;suggestionCards.replaceChildren();return;
  }
- suggestionPanel.hidden=false;
  if(!matchRef||!matchData||!context||!candidates){
   suggestionSummary.textContent=matchStatus.textContent;
   suggestionCards.hidden=true;suggestionCards.replaceChildren();return;
@@ -172,7 +172,7 @@ function renderServiceSuggestions(context=null,candidates=null){
   for(const [action,items] of actions)groups.push({action,items,stage});
  }
  suggestionSummary.textContent=groups.length
-  ?'حسب '+fmt.format(context.km)+' كم والجدول المختار. راجع اللي اتعمل قبل كده؛ الاقتراحات مش تسجيل تنفيذ.'
+  ?'حسب '+fmt.format(context.km)+' كم. اسحب بالعرض وشوف البنود. الاقتراحات مش تسجيل تنفيذ.'
   :'مفيش بنود إضافية نقدر نقترحها من الفترات المتاحة. راجع الجدول للبنود المشروطة.';
  const oldScroll=suggestionCards.scrollLeft;
  suggestionCards.replaceChildren(...groups.map(({action,items,stage})=>{
@@ -261,7 +261,7 @@ async function beginEntryMatch(row){
  matchDraft=Array.isArray(row?.scheduleLinks)?row.scheduleLinks.slice():[];
  matchData=null;matchRef=null;matchEditId=row?.id;
  clearTimeout(matchTimer);const ticket=++matchRequest;
- matchFields.hidden=true;firstService.disabled=true;matchList.replaceChildren();matchingPanel.open=true;linkDetails.open=false;linkDetails.hidden=true;suggestionCards.scrollLeft=0;
+ matchFields.hidden=true;firstService.disabled=true;matchList.replaceChildren();matchingPanel.open=false;suggestionPanel.open=false;linkDetails.open=false;linkDetails.hidden=true;suggestionCards.scrollLeft=0;
  matchStatus.textContent='اختار الجدول المطابق عشان يظهر اقتراح لكل بند.';
  if(!matchCar?.type||!matchCar.model){matchStatus.textContent='حدّد الماركة والموديل أولاً من صفحة السيارات.';renderServiceSuggestions();return}
  matchStatus.textContent='بندوّر على جدول موثّق للموديل…';renderServiceSuggestions();
