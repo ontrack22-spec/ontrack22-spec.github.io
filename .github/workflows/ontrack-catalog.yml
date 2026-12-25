@@ -1,0 +1,93 @@
+name: "Ontrack | إدارة أنواع السيارات"
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: "العملية"
+        required: true
+        type: choice
+        options:
+          - "إضافة نوع"
+          - "تعديل اسم نوع"
+      current_type:
+        description: "الاسم الحالي (للتعديل فقط، زي ما هو مكتوب في القائمة)"
+        required: false
+        type: string
+      new_type:
+        description: "الاسم الجديد لنوع السيارة (بدون بيانات شخصية)"
+        required: true
+        type: string
+permissions: {}
+concurrency:
+  group: ontrack-owner-catalog
+  cancel-in-progress: false
+jobs:
+  authorize:
+    runs-on: ubuntu-latest
+    steps:
+      - name: "التحقق من حساب الأدمن"
+        env:
+          ACTOR_ID: ${{ github.actor_id }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          REF: ${{ github.ref }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          if [ "$ACTOR_ID" != 373276072 ] || [ "$TRIGGERING_ACTOR" != pulsesystem22-spec ] || [ "$REF" != refs/heads/main ] || [ "$REPOSITORY" != ontrack22-spec/ontrack22-spec.github.io ]; then
+            echo 'التعديل متاح لحساب أدمن Ontrack فقط ومن main.'
+            exit 1
+          fi
+  update:
+    needs: authorize
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: "فتح قائمة الأنواع"
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ontrack-catalog
+      - name: "التحقق والحفظ"
+        env:
+          OPERATION: ${{ inputs.operation }}
+          CURRENT_TYPE: ${{ inputs.current_type }}
+          NEW_TYPE: ${{ inputs.new_type }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          op = os.environ['OPERATION']
+          old = os.environ['CURRENT_TYPE'].strip()
+          new = os.environ['NEW_TYPE'].strip()
+          def fail(note): raise SystemExit(note)
+          if not new or len(new) > 80 or new.startswith('#') or new == '__custom__' or len(new.splitlines()) != 1:
+              fail('اكتب اسم النوع في سطر واحد وبحد أقصى ٨٠ حرف.')
+          p = Path('vehicle-types.txt')
+          lines = p.read_text(encoding='utf-8').splitlines()
+          types = [x.strip() for x in lines if x.strip() and not x.strip().startswith('#')]
+          if op == 'إضافة نوع':
+              if old:
+                  fail('سيب الاسم الحالي فاضي عند الإضافة.')
+              if new.casefold() in {x.casefold() for x in types}:
+                  fail('النوع موجود بالفعل.')
+              if len(types) >= 300:
+                  fail('القائمة وصلت للحد المسموح.')
+              lines.append(new)
+          elif op == 'تعديل اسم نوع':
+              matching = [i for i, x in enumerate(lines) if x.strip() == old and not x.strip().startswith('#')]
+              if len(matching) != 1:
+                  fail('الاسم الحالي غير موجود أو مكرر. انسخه بالضبط من القائمة.')
+              if any(x.casefold() == new.casefold() and x != old for x in types):
+                  fail('في نوع تاني بالاسم ده.')
+              lines[matching[0]] = new
+          else:
+              fail('اختار الإضافة أو التعديل.')
+          p.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+          PY
+          if ! git diff --quiet -- vehicle-types.txt; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add -- vehicle-types.txt
+            git commit -m 'Update the Ontrack vehicle type catalog'
+            git push origin HEAD:refs/heads/ontrack-catalog
+          fi
+          printf '%s\n' 'تم حفظ قائمة Ontrack. قد يستغرق ظهور التغيير في المتصفح بضع دقائق.' >> "$GITHUB_STEP_SUMMARY"
