@@ -426,7 +426,7 @@ function renderSummary(records){
  el('total').textContent=fmt.format(records.reduce((sum,record)=>sum+(record.cost??0),0))+' ج.م.';
 }
 async function refresh(){allRows=(await transact('readonly',s=>s.getAll())).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);rows=allRows.filter(row=>(row.carId??0)===activeCar);renderCars();
-renderSummary(rows);el('export').disabled=!allRows.length&&!cars.length;renderSystemView();}
+renderSummary(rows);el('export').disabled=!allRows.length&&!cars.length;renderSystemView();window.dispatchEvent(new Event('ontrack-records-refreshed'));}
 function openEntry(row){
  el('form-status').textContent='';
  if(row){edit(row)}else{reset();setEntrySystems(validSystem(activeSystem)?[activeSystem]:[])}

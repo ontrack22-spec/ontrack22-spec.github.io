@@ -1,0 +1,21 @@
+{
+  "name": "ontrack-push",
+  "main": "worker.mjs",
+  "compatibility_date": "2025-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "vars": {
+    "ONTRACK_ORIGIN": "https://ontrack22-spec.github.io"
+  },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "ontrack-push",
+    "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+  }],
+  "ratelimits": [{
+    "name": "PUSH_LIMIT",
+    "namespace_id": "8350",
+    "simple": { "limit": 12, "period": 60 }
+  }],
+  "triggers": { "crons": ["*/5 * * * *"] }
+}

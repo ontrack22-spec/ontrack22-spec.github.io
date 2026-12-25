@@ -326,3 +326,9 @@ button.vehicle-icon:hover{filter:brightness(1.06)}
 .catalog-share-box{margin:10px 0 14px;padding:10px;border:1px solid #c8e2d6;border-radius:12px;background:#f2faf5}
 .catalog-share-box p{margin-top:5px;font-size:.8rem;color:#245447}
 .catalog-share-box input{font-size:.8rem}
+
+.ontrack-reminder-home{margin:10px 0 14px;padding:12px 14px;border-color:#b7d8eb;background:#eff8ff}
+.ontrack-reminder-home h2{font-size:1rem;margin:0 0 2px}
+.ontrack-reminder-home p,.ontrack-reminder-home a{font-size:.86rem}
+#push-form input{max-width:350px}
+#push-service,#push-status{font-size:.85rem;color:#24554a}
