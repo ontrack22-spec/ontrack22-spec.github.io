@@ -146,3 +146,9 @@ body:has(.maintenance-dialog[open]){overflow:hidden}
 .restore-card #restore-pick{margin-top:12px}.restore-card #restore-status:not(:empty),#restore-error:not(:empty){margin-top:8px}#restore-summary{font-weight:750;margin-bottom:6px}
 
 .restore-card #restore-pick{margin-top:0}.restore-card #restore-source{margin-bottom:6px;color:#48645f;overflow-wrap:anywhere}
+
+#view-home .home-hero{padding:clamp(18px,4.6vw,32px)}
+#view-home .home-hero h1{font-size:clamp(24px,6vw,36px);margin:0 0 .28em}
+#view-home .home-hero p{margin:0}
+.pwa-tools{margin:16px 0;color:#21564f}
+.pwa-tools .install-help{margin:10px 0 0;color:#21564f;font-size:.88rem}
