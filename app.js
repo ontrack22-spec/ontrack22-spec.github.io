@@ -302,7 +302,7 @@ carDetailsForm.addEventListener('submit',async event=>{
    const updated={...car};
    for(const name of Object.keys(carDetailLimits))delete updated[name];
    Object.assign(updated,details);
-   if(id===0&&updated.name===defaultCarName&&!Object.keys(details).length){
+   if(id===0&&updated.name===defaultCarName&&!Object.keys(updated).some(name=>name!=='id'&&name!=='name')){
     await transact('readwrite',store=>store.delete(0),'cars');cars=cars.filter(item=>item.id!==0);
    }else{
     await transact('readwrite',store=>store.put(updated),'cars');cars=[...cars.filter(item=>item.id!==id),updated].sort((a,b)=>a.id-b.id);
@@ -345,10 +345,63 @@ function renderCars(){
  el('active-car-icon').replaceChildren(vehicleBrandIcon(homeCar.type??''));
  el('active-car-icon').disabled=false;
 }
+const currentVehicle=()=>cars.find(car=>car.id===activeCar);
+const isPurchaseKm=km=>Number.isSafeInteger(km)&&km>=0&&km<=999999999;
+function isPurchaseDate(date){
+ if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date)||date.startsWith('0000'))return false;
+ const parsed=new Date(date+'T00:00:00Z');
+ return Number.isFinite(+parsed)&&parsed.toISOString().slice(0,10)===date;
+}
+const startDialog=el('odometer-start-dialog'),purchaseKmInput=el('purchase-km'),purchaseDateInput=el('purchase-date');
+let startCarId=null;
+el('odometer-start-open').addEventListener('click',()=>{
+ if(!storageReady||busy)return;
+ const car=currentVehicle();
+ startCarId=activeCar;
+ purchaseKmInput.value=car?.purchaseKm??'';
+ purchaseDateInput.value=car?.purchaseDate??'';
+ el('odometer-start-error').textContent='';
+ startDialog.showModal();
+ purchaseKmInput.focus();
+});
+el('odometer-start-close').addEventListener('click',()=>{if(!busy)startDialog.close()});
+startDialog.addEventListener('cancel',event=>{if(busy)event.preventDefault()});
+el('odometer-start-form').addEventListener('submit',async event=>{
+ event.preventDefault();
+ if(!storageReady||busy||!startDialog.open||startCarId!==activeCar)return;
+ const km=norm(purchaseKmInput.value),date=purchaseDateInput.value,error=el('odometer-start-error');
+ if(km&&!/^[0-9]{1,9}$/.test(km)){error.textContent='اكتب قراءة العداد كرقم صحيح من غير فواصل.';purchaseKmInput.focus();return}
+ if(date&&!isPurchaseDate(date)){error.textContent='اكتب تاريخ شراء صحيح.';purchaseDateInput.focus();return}
+ error.textContent='';
+ const updated={...(currentVehicle()??{id:0,name:defaultCarName})};
+ if(km)updated.purchaseKm=Number(km);else delete updated.purchaseKm;
+ if(date)updated.purchaseDate=date;else delete updated.purchaseDate;
+ const keep=updated.id!==0||updated.name!==defaultCarName||Object.keys(updated).some(name=>name!=='id'&&name!=='name');
+ busy=true;el('odometer-start-save').disabled=true;
+ try{
+  await transact('readwrite',store=>keep?store.put(updated):store.delete(0),'cars');
+  cars=cars.filter(car=>car.id!==updated.id);
+  if(keep)cars.push(updated);
+  cars.sort((a,b)=>a.id-b.id);
+  renderSummary(rows);
+  el('export').disabled=!cars.length&&!allRows.length;
+  startDialog.close();el('status').textContent='تم حفظ نقطة البداية.';
+ }catch{error.textContent='نقطة البداية ما اتحفظتش. جرّب تاني.'}
+ finally{busy=false;el('odometer-start-save').disabled=false}
+});
 function renderSummary(records){
  const lastReading=records.find(record=>Number.isFinite(record.km)&&record.km>=0);
  el('count').textContent=fmt.format(records.length);
- el('latest-odometer').textContent=lastReading?fmt.format(lastReading.km)+' كم':'غير مسجّلة';
+ const car=currentVehicle(),purchaseKm=car?.purchaseKm,purchaseDate=car?.purchaseDate;
+ const kmText=isPurchaseKm(purchaseKm)?fmt.format(purchaseKm)+' كم':'';
+ el('odometer-summary-label').textContent=!lastReading&&kmText?'العداد عند الشراء':'قراءة العداد';
+ el('latest-odometer').textContent=lastReading?fmt.format(lastReading.km)+' كم':kmText||'غير مسجّلة';
+ el('route-purchase-km').textContent=kmText;
+ const date=el('route-purchase-date');
+ const when=isPurchaseDate(purchaseDate)?purchaseDate:null;
+ date.textContent=when?dateFmt.format(new Date(when+'T12:00:00')):'';
+ if(when)date.dateTime=when;else date.removeAttribute('datetime');
+ el('route-purchase').hidden=!kmText&&!when;
  el('total').textContent=fmt.format(records.reduce((sum,record)=>sum+(record.cost??0),0))+' ج.م.';
 }
 async function refresh(){allRows=(await transact('readonly',s=>s.getAll())).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);rows=allRows.filter(row=>(row.carId??0)===activeCar);renderCars();
@@ -465,7 +518,7 @@ const selectedSystems=[...entrySystems];
 const row={job,date,carId:activeCar,systems:selectedSystems,system:selectedSystems[0]??null,km:km?Number(km):null,cost:cost?Number(cost):null,shop:field('shop').value.trim(),note:field('note').value.trim()};if(editing!==null)row.id=editing;busy=true;el('save').disabled=true;try{await transact('readwrite',s=>s.put(row));await refresh();el('form-dialog').close();el('status').textContent='اتحفظت على الجهاز ده.'}catch{el('form-status').textContent='الحفظ ما تمّش. اتأكد إن المتصفح يسمح بالتخزين.'}finally{busy=false;el('save').disabled=false}});
 el('cancel').addEventListener('click',()=>{if(!busy)el('form-dialog').close()});
 el('export').addEventListener('click',()=>{const a=document.createElement('a');const url=URL.createObjectURL(new Blob([JSON.stringify(backupData(),null,2)],{type:'application/json'}));a.href=url;a.download='car-maintenance-'+localDate()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
-reset();openDB().then(async x=>{db=x;cars=await transact('readonly',s=>s.getAll(),'cars');if(activeCar&&!cars.some(c=>c.id===activeCar))activeCar=0;await refresh();storageReady=true;renderSystemView();el('status').textContent='';el('save').disabled=false;el('car-add').disabled=false}).catch(()=>{el('status').textContent='التخزين المحلي غير متاح في المتصفح ده.';el('car-status').textContent=el('status').textContent;});
+reset();openDB().then(async x=>{db=x;cars=await transact('readonly',s=>s.getAll(),'cars');if(activeCar&&!cars.some(c=>c.id===activeCar))activeCar=0;await refresh();storageReady=true;renderSystemView();el('status').textContent='';el('save').disabled=false;el('car-add').disabled=false;el('odometer-start-open').disabled=false}).catch(()=>{el('status').textContent='التخزين المحلي غير متاح في المتصفح ده.';el('car-status').textContent=el('status').textContent;});
 if('serviceWorker'in navigator){const state=el('offline');const ready=()=>{if(navigator.serviceWorker.controller)state.textContent='جاهز للاستخدام بدون إنترنت'};navigator.serviceWorker.addEventListener('controllerchange',ready);navigator.serviceWorker.register('./sw.js').then(ready).catch(()=>{state.textContent='العمل بدون إنترنت غير متاح هنا'})}else el('offline').textContent='العمل بدون إنترنت غير متاح هنا';
 
 const installButton=el('install'),installHelp=el('install-help');
@@ -670,6 +723,8 @@ function validateRestore(data){
  for(const row of data.cars){
   if(!object(row)||!key(row.id)||!text(row.name,120).trim())bad();
   const details=cleanCarDetails(row);
+  if(row.purchaseKm!=null){if(!isPurchaseKm(row.purchaseKm))bad();details.purchaseKm=row.purchaseKm}
+  if(row.purchaseDate!=null){if(!isPurchaseDate(row.purchaseDate))bad();details.purchaseDate=row.purchaseDate}
   if(row.id===0){if(defaultSeen)bad();defaultSeen=true;if(row.name!==defaultCarName||Object.keys(details).length)importedCars.push({id:0,name:row.name,...details});continue}
   if(carIds.has(row.id))bad();
   carIds.add(row.id);importedCars.push({id:row.id,name:row.name,...details});

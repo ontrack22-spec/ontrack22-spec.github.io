@@ -265,3 +265,13 @@ button.vehicle-icon:hover{filter:brightness(1.06)}
 .station-job:not(:only-child){position:relative;padding-inline-start:.7em}
 .station-job:not(:only-child)::before{content:"";position:absolute;inset-inline-start:0;top:.56em;width:.32em;height:.32em;border-radius:50%;background:#317265}
 .station-job:only-child{text-align:center}
+
+/* Purchase mileage belongs to the car, not to a maintenance station. */
+.summary .odometer-summary{position:relative;min-width:0;display:grid;align-content:start;justify-items:center;gap:6px;padding:clamp(8px,2.8vw,16px) clamp(5px,1.8vw,14px);border:1px solid #d6e5df;border-radius:18px;background:#fff;color:#142c35;font-weight:inherit}
+.odometer-summary:hover{background:#f6faf8;border-color:#92b7a7}
+.odometer-summary svg{position:absolute;inset-inline-end:4px;bottom:4px;width:11px;height:11px;fill:none;stroke:#267661;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.route-purchase:not([hidden]){display:grid;justify-items:center;align-self:end;margin-inline-start:auto;max-width:55%;padding:3px 7px;border-radius:8px;background:#e1eee7;color:#1b5144;line-height:1.22;font-size:clamp(.68rem,2.85vw,.8rem)}
+.route-purchase time{font-size:.68rem;color:#48645f}
+.route-purchase :empty{display:none}
+#odometer-start-help{color:#48645f;font-size:.86rem;margin-bottom:13px}
+#odometer-start-error:not(:empty){margin-top:7px;color:#8b2831;font-size:.86rem}
