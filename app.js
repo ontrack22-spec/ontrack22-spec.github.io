@@ -114,6 +114,18 @@ const brandAssets=window.ontrackBrandAssets??Object.create(null);
 function normalizedBrandSearch(value){
  return value.normalize('NFKD').toLowerCase().replace(/\p{M}/gu,'').replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\p{L}\p{N}]+/gu,'');
 }
+function vehicleBrandIcon(name){
+  const icon=p('span','','brand-tile-logo');icon.setAttribute('aria-hidden','true');
+  const lookup=normalizedBrandSearch(name);
+  const key=Object.hasOwn(brandAssets,name)?name:lookup&&Object.keys(brandAssets).find(k=>normalizedBrandSearch(k)===lookup||normalizedBrandSearch(brandAssets[k][2]??'')===lookup);
+  const info=key?brandAssets[key]:null;
+  if(info&&Number.isInteger(info[0])&&Number.isInteger(info[1])){
+   icon.classList.add('has-brand-icon');icon.style.setProperty('--logo-x',(-info[0]*42)+'px');icon.style.setProperty('--logo-y',(-info[1]*42)+'px');
+  }else{
+   icon.innerHTML='<svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11 1.5-4a2 2 0 0 1 1.9-1.3h9.2a2 2 0 0 1 1.9 1.3l1.5 4M5 17v2m14-2v2M3 12a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v5H3zm4 2h.01m10 0h.01"/></svg>';
+  }
+  return icon;
+}
 function renderBrandCards(){
  const query=normalizedBrandSearch(brandSearch.value);
  const filtered=carTypeOptions.filter(name=>{
@@ -122,13 +134,7 @@ function renderBrandCards(){
  });
  const cards=filtered.map(name=>{
   const tile=button('', 'brand-card',()=>chooseBrand(name));
-  const icon=p('span','','brand-tile-logo');icon.setAttribute('aria-hidden','true');
-  const info=Object.hasOwn(brandAssets,name)?brandAssets[name]:null;
-  if(info&&Number.isInteger(info[0])&&Number.isInteger(info[1])){
-   icon.classList.add('has-brand-icon');icon.style.setProperty('--logo-x',(-info[0]*42)+'px');icon.style.setProperty('--logo-y',(-info[1]*42)+'px');
-  }else{
-   icon.innerHTML='<svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11 1.5-4a2 2 0 0 1 1.9-1.3h9.2a2 2 0 0 1 1.9 1.3l1.5 4M5 17v2m14-2v2M3 12a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v5H3zm4 2h.01m10 0h.01"/></svg>';
-  }
+  const icon=vehicleBrandIcon(name);
   tile.setAttribute('aria-pressed',String(carTypeSelect.value===name));
   tile.append(icon,p('span',name,'brand-card-name'));return tile;
  });
@@ -289,7 +295,9 @@ function renderCars(){
   const settings=button('','light car-settings',()=>openCarDetails(car));
   settings.dataset.detailsId=String(car.id);settings.setAttribute('aria-label','بيانات العربية: '+car.name);settings.title='بيانات العربية';
   settings.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.75h1.45l.56 2.21 1.63.68 1.96-1.17 2.05 2.05-1.17 1.96.68 1.63 2.21.56v2.66l-2.21.56-.68 1.63 1.17 1.96-2.05 2.05-1.96-1.17-1.63.68-.56 2.21h-2.9l-.56-2.21-1.63-.68-1.96 1.17-2.05-2.05 1.17-1.96-.68-1.63-2.21-.56v-2.66l2.21-.56.68-1.63-1.17-1.96L6.4 4.47l1.96 1.17 1.63-.68.56-2.21z"/><circle cx="12" cy="12" r="3"/></svg>';
-  actions.append(settings);li.append(identity,actions);return li;
+  const vehicle=p('div','','car-list-vehicle');
+  const logo=p('span','','car-list-brand-mark');logo.append(vehicleBrandIcon(car.type??''));
+  vehicle.append(logo,identity);actions.append(settings);li.append(vehicle,actions);return li;
  }));
  el('active-car').textContent=(list.find(car=>car.id===activeCar)??list[0]).name;
 }

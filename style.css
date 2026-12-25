@@ -154,7 +154,7 @@ body:has(.maintenance-dialog[open]){overflow:hidden}
 .pwa-tools .install-help{margin:10px 0 0;color:#21564f;font-size:.88rem}
 
 .car-list li{flex-wrap:wrap}
-.car-list-identity{flex:1 1 110px;min-width:0;display:grid;justify-items:start;gap:3px;line-height:1.35}
+.car-list-identity{min-width:0;display:grid;justify-items:start;gap:3px;line-height:1.35}
 .car-list-identity strong,.car-list-identity .car-list-model{max-width:100%;overflow-wrap:anywhere}
 .car-list-identity .car-list-model{font-size:.82rem;color:#4c6567}
 .car-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
@@ -198,3 +198,6 @@ body:has(.maintenance-dialog[open]){overflow:hidden}
 #car-model-custom[hidden]{display:none}
 .model-picker-brand{margin:0 0 8px;color:#21564f;font-size:.92rem;font-weight:700}
 .model-picker-grid{grid-auto-columns:clamp(90px,26vw,125px)}
+
+.car-list-vehicle{flex:1 1 135px;min-width:0;display:flex;align-items:center;gap:9px}
+.car-list-brand-mark{display:grid;place-items:center;width:50px;height:50px;flex:none;border:1px solid #e0e9e6;border-radius:12px;background:#fbfdfc}
