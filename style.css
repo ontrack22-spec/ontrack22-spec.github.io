@@ -247,7 +247,9 @@ button.vehicle-icon:hover{filter:brightness(1.06)}
 
 /* Keep the full service notes beside the gauge and let each turn grow with them. */
 .route-row:not(.route-end) .station-button{position:relative;display:grid;align-items:center;min-height:120px;height:auto;padding:36px 0 8px;direction:ltr}
-.route-row:not(.route-end) .station-disc{top:calc(50% + 14px)}
+.station-meter{position:absolute;left:var(--disc);top:calc(50% + 14px);transform:translate(-50%,-50%);display:grid;justify-items:center;gap:5px}
+.route-row:not(.route-end) .station-meter .station-disc{position:relative;inset:auto;transform:none}
+.station-date{color:#48645f;font-size:.72rem;line-height:1.2;white-space:nowrap}
 .route-row:not(.route-end) .station-caption{position:relative;transform:none;left:auto;top:auto;width:39%;margin-left:calc(var(--caption) - 19.5%);padding:0;direction:rtl}
 .station-jobs{display:grid;gap:4px;text-align:start;font-size:clamp(.81rem,3.5vw,.95rem);font-weight:700}
 .station-job{display:block;overflow-wrap:anywhere}

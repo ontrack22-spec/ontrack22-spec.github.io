@@ -409,6 +409,12 @@ function routeRow(row,index){
   const dial=b.querySelector('.station-disc');
   dial.classList.add('station-gauge');
   dial.append(km);
+  const meter=p('span','','station-meter');
+  const date=p('time',dateFmt.format(new Date(row.date+'T12:00:00')),'station-date');
+  date.setAttribute('datetime',row.date);
+  date.setAttribute('dir','rtl');
+  dial.replaceWith(meter);
+  meter.append(dial,date);
  }
  const caption=p('span','','station-caption');
  const lines=isAdd?[]:jobLines(row.job);
@@ -418,7 +424,7 @@ function routeRow(row,index){
   for(const line of lines.length?lines:['صيانة'])jobs.append(p('span',line,'station-job'));
   caption.append(jobs);
  }
- if(!isAdd){caption.append(p('small',dateFmt.format(new Date(row.date+'T12:00:00'))));const label=systemLabel(storedSystem(row));if(label)caption.append(p('span',label,'station-category'))}
+ if(!isAdd){const label=systemLabel(storedSystem(row));if(label)caption.append(p('span',label,'station-category'))}
  b.append(caption);b.disabled=isAdd&&!storageReady;li.append(b);
  return li;
 }
