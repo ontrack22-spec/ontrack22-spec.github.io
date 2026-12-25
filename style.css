@@ -175,7 +175,10 @@ body:has(.maintenance-dialog[open]){overflow:hidden}
 .brand-picker-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .brand-picker-heading h2{margin:0;font-size:1.16rem}
 .brand-search-label{font-size:.88rem;margin-bottom:4px}
-.brand-picker-grid{padding:12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.brand-slider-hint{font-size:.84rem;color:#3b5f55;margin:12px 14px 0}
+.brand-picker-grid{padding:8px 14px 12px;display:grid;grid-auto-flow:column;grid-auto-columns:clamp(78px,23vw,110px);gap:8px;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:inline proximity;scroll-padding-inline:14px;scrollbar-width:thin;scrollbar-color:#83afa1 #eaf1ed}
+.brand-picker-grid:focus-visible{outline:2px solid #208170;outline-offset:-2px}
+.brand-picker-grid>.brand-card{scroll-snap-align:start;min-height:90px}
 .brand-card{display:grid;place-items:center;align-content:center;gap:7px;padding:6px 3px;min-height:82px;border-radius:14px;border:1px solid #dce8e2;background:#fff;color:#142c35;box-shadow:0 1px 3px #102c3408}
 .brand-card[aria-pressed=true]{color:#125749;border-color:#208170;background:#edf8f3;box-shadow:inset 0 0 0 1px #208170}
 .brand-card-name{line-height:1.25;font-size:.78rem;overflow-wrap:anywhere;text-align:center}
@@ -183,4 +186,4 @@ body:has(.maintenance-dialog[open]){overflow:hidden}
 .brand-tile-logo.has-brand-icon{background-image:url("./brand-logos.webp?v=29");background-size:420px auto;background-repeat:no-repeat;background-position:var(--logo-x) var(--logo-y)}
 .brand-picker-bottom{padding:0 12px 14px;display:flex;gap:8px;flex-wrap:wrap}
 .brand-picker-empty{text-align:center;padding:8px 12px 14px;color:#3b5f55}
-@media(max-width:340px){.brand-picker-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+

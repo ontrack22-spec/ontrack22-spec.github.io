@@ -1,7 +1,7 @@
-const cacheName='car-maintenance-cache-v29';
+const cacheName='car-maintenance-cache-v30';
 const scope=new URL(self.registration.scope);
 const catalog=new URL('./vehicle-types.txt',scope).href;
-const urls=['./','./index.html','./privacy.html','./vehicle-types.txt','./style.css?v=29','./app.js?v=29','./brand-logos.js?v=29','./brand-logos.webp?v=29','./app.webmanifest?v=20','./icon.svg','./icon-192.png','./icon-512.png'].map(p=>new URL(p,scope).href);
+const urls=['./','./index.html','./privacy.html','./vehicle-types.txt','./style.css?v=30','./app.js?v=29','./brand-logos.js?v=29','./brand-logos.webp?v=29','./app.webmanifest?v=20','./icon.svg','./icon-192.png','./icon-512.png'].map(p=>new URL(p,scope).href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(cacheName);await cache.addAll(urls.map(url=>new Request(url,{cache:'reload'})));await self.skipWaiting()})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const k of await caches.keys()){if(k.startsWith('car-maintenance-cache-')&&k!==cacheName)await caches.delete(k)}await self.clients.claim()})()));
 self.addEventListener('fetch',event=>{const r=event.request;if(r.method!=='GET'||!r.url.startsWith(scope.href))return;if(r.url===catalog){event.respondWith((async()=>{
