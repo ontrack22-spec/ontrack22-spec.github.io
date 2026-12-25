@@ -324,6 +324,7 @@ function renderCars(){
  homeModel.hidden=!homeModel.textContent;
  homeModel.dir='auto';
  el('active-car-icon').replaceChildren(vehicleBrandIcon(homeCar.type??''));
+ el('active-car-icon').disabled=false;
 }
 function renderSummary(records){
  const lastReading=records.find(record=>Number.isFinite(record.km)&&record.km>=0);

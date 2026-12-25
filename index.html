@@ -1,7 +1,7 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102c34"><title>Ontrack | سجل صيانة السيارة</title><link rel="manifest" href="./app.webmanifest?v=20"><link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./style.css?v=36"><script defer src="./brand-logos.js?v=29"></script><script defer src="./car-models.js?v=31"></script><script defer src="./app.js?v=36"></script></head><body>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102c34"><title>Ontrack | سجل صيانة السيارة</title><link rel="manifest" href="./app.webmanifest?v=20"><link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./style.css?v=37"><script defer src="./brand-logos.js?v=29"></script><script defer src="./car-models.js?v=31"></script><script defer src="./app.js?v=37"></script><script defer src="./schedule-viewer.js?v=37"></script></head><body>
 <main><div id="view-home"><header class="home-hero"><h1>سجل صيانة السيارة</h1><p>كل صيانة وتكلفتها في مكان واحد</p></header>
 <section class="vehicle-systems" aria-label="أنظمة العربية">
-<div class="vehicle-heading"><span class="vehicle-icon" id="active-car-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 10 1.5-4a2 2 0 0 1 1.9-1.3h9.2A2 2 0 0 1 18.5 6l1.5 4M5 17v2m14-2v2M3 12a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM7 13.5h.01m10 0h.01"/></svg></span><div><p class="vehicle-kicker">العربية الحالية</p><h2 id="active-car">العربية الأولى</h2><p id="active-car-model" class="vehicle-model" hidden></p></div></div>
+<div class="vehicle-heading"><button class="vehicle-icon" id="active-car-icon" type="button" aria-label="جداول صيانة العربية الحالية" aria-haspopup="dialog" title="جداول الصيانة" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 10 1.5-4a2 2 0 0 1 1.9-1.3h9.2A2 2 0 0 1 18.5 6l1.5 4M5 17v2m14-2v2M3 12a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM7 13.5h.01m10 0h.01"/></svg></button><div><p class="vehicle-kicker">العربية الحالية</p><h2 id="active-car">العربية الأولى</h2><p id="active-car-model" class="vehicle-model" hidden></p></div></div>
 <div class="systems-heading"><h3 id="systems-label">أنظمة العربية</h3><span>اسحب وشوف باقي الأنظمة</span></div>
 <div class="system-strip" id="system-strip" role="group" aria-labelledby="systems-label"></div>
 </section><section class="summary" aria-label="ملخص الصيانة"><div><small>عدد مرات الصيانة</small><strong id="count">٠</strong></div><div><small>قراءة العداد</small><strong id="latest-odometer">غير مسجّلة</strong></div><div><small>مجموع التكلفة</small><strong id="total">٠ ج.م.</strong></div></section>
@@ -59,6 +59,12 @@
 <div id="model-picker-grid" class="brand-picker-grid model-picker-grid" role="region" tabindex="0" aria-label="موديلات الماركة" aria-describedby="model-slider-hint"></div>
 <p id="model-picker-empty" class="brand-picker-empty" hidden role="status"></p>
 <div class="brand-picker-bottom"><button id="model-picker-custom" class="light" type="button">أخرى (اكتب الموديل)</button><button id="model-picker-clear" class="light" type="button">بدون تحديد</button></div>
+</dialog>
+<dialog id="schedule-dialog" class="maintenance-dialog schedule-dialog" aria-labelledby="schedule-title">
+<div class="schedule-head"><div><h2 id="schedule-title">جداول الصيانة الدورية</h2><p id="schedule-car"></p></div><button id="schedule-close" class="light close-dialog" type="button" aria-label="إغلاق جدول الصيانة" autofocus>×</button></div>
+<p id="schedule-status" class="status" role="status"></p>
+<div id="schedule-choices" class="schedule-choices"></div>
+<div id="schedule-body"></div>
 </dialog>
 <section id="view-more" class="panel tab-panel" hidden><div class="eyebrow page-kicker">دفتر العربية</div><h1>المزيد</h1><p>نزّل نسخة JSON من سجلات الصيانة والسيارات الموجودة على الجهاز ده.</p><button id="export" class="light export-all" type="button" disabled>تنزيل نسخة JSON</button><section class="drive-card restore-card" aria-labelledby="restore-title">
 <h2 id="restore-title">استعادة البيانات</h2>

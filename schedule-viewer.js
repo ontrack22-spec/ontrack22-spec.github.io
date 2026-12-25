@@ -1,0 +1,140 @@
+'use strict';
+const scheduleDialog=el('schedule-dialog');
+const scheduleChoices=el('schedule-choices'),scheduleBody=el('schedule-body');
+const scheduleStatus=el('schedule-status');
+const scheduleActions={inspect:'فحص',replace:'تغيير',add:'إضافة',rotate:'تدوير'};
+let scheduleRequest=0;
+const scheduleMarket=code=>({EG:'مصر',US:'الولايات المتحدة'})[code]??code;
+function scheduleMatches(actual,label){
+ const key=normalizedBrandSearch(actual||'');
+ if(!key||typeof label!=='string')return false;
+ const aliases=[label,...label.split(/[()（）]/u).map(x=>x.trim())];
+ return aliases.some(x=>normalizedBrandSearch(x)===key);
+}
+async function readScheduleJson(path){
+ const res=await fetch('./maintenance-schedules/'+path,{cache:'no-cache',signal:AbortSignal.timeout(8500)});
+ if(!res.ok)throw Error('fetch');
+ return res.json();
+}
+function scheduleInterval(value,unit){
+ const km=Number.isFinite(value?.distance)?fmt.format(value.distance)+' '+unit:'';
+ const mo=Number.isFinite(value?.months)?fmt.format(value.months)+' شهر':'';
+ return [km,mo].filter(Boolean).join(' / ')||'—';
+}
+function scheduleTable(headers,rows,matrix=false){
+ const wrap=p('div','','schedule-table-wrap');wrap.tabIndex=0;
+ wrap.setAttribute('role','region');wrap.setAttribute('aria-label','جدول بنود الصيانة');
+ const table=p('table','','schedule-table'+(matrix?' matrix-table':''));
+ const top=p('thead',''),tr=p('tr','');top.append(tr);
+ for(const label of headers){const th=p('th',label);th.scope='col';tr.append(th)}
+ const body=p('tbody','');
+ for(const row of rows){
+  const r=p('tr','');for(const [i,v] of row.entries()){
+   const cell=p(i===0?'th':'td','');if(i===0)cell.scope='row';
+   if(typeof v==='string')cell.textContent=v;else if(v)cell.append(v);
+   r.append(cell);
+  }body.append(r);
+ }
+ table.append(top,body);wrap.append(table);return wrap;
+}
+function scheduleItemLabel(item){
+ const label=p('span',String(item.label??item.item??''));
+ if(item.condition)label.append(p('small',String(item.condition)));
+ return label;
+}
+function displaySchedule(data){
+ const unit=data.distance_unit==='mi'?'ميل':'كم';
+ if(!Array.isArray(data.items))throw Error('format');
+ const warning=data.scope.market!=='EG'
+  ?'الجدول للسوق المذكور مش للسوق المصري. ما تستخدموش لنسخة تانية.'
+  :'اتأكد إن كود العربية والجيل والموتور والفتيس مطابقين للمصدر قبل ما تعتمد على الجدول.';
+ const meta=[scheduleMarket(data.scope.market),data.scope.variant,data.scope.year?String(data.scope.year):null,data.scope.engine,data.scope.transmission].filter(Boolean).join(' · ');
+ scheduleBody.replaceChildren(p('p',meta,'schedule-scope'),p('p',warning,'schedule-caution'));
+ const source=new URL(data.source?.url);
+ if(source.protocol==='https:'){
+  const link=p('a','المصدر: '+String(data.source?.publisher??'الجدول الأصلي'),'schedule-source');
+  link.href=source.href;link.target='_blank';link.rel='noopener noreferrer';scheduleBody.append(link);
+ }
+ if(data.trigger==='whichever_first')scheduleBody.append(p('p','لو المسافة والمدة مذكورين، الموعد بأيهما ييجي الأول.','schedule-metadata'));
+ if(data.format==='checkpoint_matrix'){
+  if(!Array.isArray(data.checkpoints)||!data.checkpoints.length||data.checkpoints.length>100)throw Error('format');
+  const checkpoints=data.checkpoints.map(x=>scheduleInterval(x,unit));
+  const getAction=(item,n)=>Object.keys(scheduleActions).find(action=>Array.isArray(item.actions?.[action])&&item.actions[action].includes(n));
+  const controls=p('label','اختار فترة الصيانة','schedule-controls'), select=p('select','');
+  checkpoints.forEach((label,n)=>select.append(new Option(label,String(n))));
+  controls.append(select);
+  const detail=p('div','');
+  const renderPoint=()=>{
+   const point=Number(select.value);
+   const pointRows=data.items.map(item=>[item,getAction(item,point)]).filter(([,a])=>a).map(([item,a])=>[scheduleItemLabel(item),scheduleActions[a]]);
+   detail.replaceChildren(pointRows.length?scheduleTable(['البند','الإجراء'],pointRows):p('p','مفيش بنود واضحة مسجّلة للفترة دي.'));
+  };
+  select.addEventListener('change',renderPoint);renderPoint();
+  const all=p('details','','schedule-detail-toggle'), summary=p('summary','عرض الجدول الكامل (اسحب يمين وشمال)');
+  all.append(summary,scheduleTable(['البند',...checkpoints],data.items.map(item=>[scheduleItemLabel(item),...checkpoints.map((_,n)=>scheduleActions[getAction(item,n)]??'—')]),true));
+  scheduleBody.append(controls,detail,all);
+ }else if(data.format==='interval_excerpt'){
+  scheduleBody.append(p('p','البنود المتحقّق منها من الجدول، مش كل بنوده.','schedule-metadata'));
+  scheduleBody.append(scheduleTable(['البند','الإجراء','الفترة'],data.items.map(item=>{
+   const when=p('span',scheduleInterval(item,unit));
+   if(item.first)when.append(p('small','أول مرة: '+scheduleInterval(item.first,unit)));
+   return [scheduleItemLabel(item),scheduleActions[item.action]??'—',when];
+  })));
+ }else throw Error('format');
+ if(Array.isArray(data.notes_ar)&&data.notes_ar.length){
+  const refs=p('details','','schedule-detail-toggle');refs.append(p('summary','ملاحظات الجدول'));
+  const list=p('ul','');for(const note of data.notes_ar)list.append(p('li',String(note)));refs.append(list);scheduleBody.append(refs);
+ }
+}
+async function chooseSchedule(ref,choice){
+ const ticket=++scheduleRequest;
+ for(const b of scheduleChoices.children)b.setAttribute('aria-pressed',String(b===choice));
+ scheduleBody.replaceChildren();scheduleStatus.textContent='جاري تحميل الجدول…';
+ try{
+  if(!/^[a-z0-9-]+\/[a-z0-9-]+\.json$/.test(ref.path))throw Error('path');
+  const data=await readScheduleJson(ref.path);
+  if(ticket!==scheduleRequest||!scheduleDialog.open)return;
+  if(data.schema_version!==1||data.make!==ref.make||data.model!==ref.model||data.scope?.market!==ref.market||data.scope?.variant!==ref.variant)throw Error('scope');
+  displaySchedule(data);scheduleStatus.textContent='';
+ }catch{
+  if(ticket!==scheduleRequest||!scheduleDialog.open)return;
+  scheduleBody.replaceChildren();scheduleStatus.textContent='الجدول ما اتحمّلش. جرّب تاني لما تكون متصل بالإنترنت.';
+ }
+}
+async function openSchedule(){
+ if(!storageReady||scheduleDialog.open)return;
+ const car=listedCars().find(item=>item.id===activeCar);
+ if(!car)return;
+ const ticket=++scheduleRequest;
+ el('schedule-car').textContent=car.type?[car.type,car.model].filter(Boolean).join(' · '):car.name;
+ scheduleStatus.textContent='';scheduleChoices.replaceChildren();scheduleBody.replaceChildren();
+ scheduleDialog.showModal();
+ if(!car.type||!car.model){
+  scheduleStatus.textContent='حدّد ماركة العربية والموديل من صفحة السيارات عشان نعرض الجداول المناسبة.';
+  return;
+ }
+ scheduleStatus.textContent='بندوّر على الجداول المتاحة…';
+ try{
+  const index=await readScheduleJson('index.json');
+  if(ticket!==scheduleRequest||!scheduleDialog.open)return;
+  if(index.schema_version!==1||!Array.isArray(index.schedules))throw Error('index');
+  const matches=index.schedules.filter(ref=>scheduleMatches(car.type,ref.make)&&scheduleMatches(car.model,ref.model));
+  matches.sort((a,b)=>Number(b.market==='EG')-Number(a.market==='EG'));
+  if(!matches.length){
+   scheduleStatus.textContent='لسه مفيش جدول موثّق للموديل ده في المكتبة.';
+   return;
+  }
+  scheduleStatus.textContent=matches.length>1?'اختار الجدول المطابق لكود عربيتك والسوق.':'جدول مرجعي متاح للموديل ده. راجع نطاقه قبل الاستخدام.';
+  for(const ref of matches){
+   const choice=button(ref.variant+' · '+scheduleMarket(ref.market),'light',()=>chooseSchedule(ref,choice));
+   choice.setAttribute('aria-pressed','false');scheduleChoices.append(choice);
+  }
+  if(matches.length===1&&matches[0].market==='EG')void chooseSchedule(matches[0],scheduleChoices.firstElementChild);
+ }catch{
+  if(ticket!==scheduleRequest||!scheduleDialog.open)return;
+  scheduleStatus.textContent='مش قادرين نحمّل مكتبة الجداول دلوقتي. جرّب تاني مع اتصال بالإنترنت.';
+ }
+}
+el('active-car-icon').addEventListener('click',openSchedule);
+el('schedule-close').onclick=()=>scheduleDialog.close();
+scheduleDialog.addEventListener('close',()=>{scheduleRequest++});
