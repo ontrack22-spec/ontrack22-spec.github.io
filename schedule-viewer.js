@@ -2,7 +2,7 @@
 const scheduleDialog=el('schedule-dialog');
 const scheduleChoices=el('schedule-choices'),scheduleBody=el('schedule-body');
 const scheduleStatus=el('schedule-status');
-const scheduleActions={inspect:'فحص',replace:'تغيير',add:'إضافة',rotate:'تدوير'};
+const scheduleActions={inspect:'فحص',replace:'تغيير',add:'إضافة',rotate:'تدوير',tighten:'تربيط'};
 let scheduleRequest=0,scheduleFromCatalog=false;
 const scheduleMarket=code=>({EG:'مصر',US:'الولايات المتحدة'})[code]??code;
 function scheduleMatches(actual,label){
@@ -66,6 +66,12 @@ function displaySchedule(data,ref){
   link.href=source.href;link.target='_blank';link.rel='noopener noreferrer';scheduleBody.append(link);
  }
  if(data.trigger==='whichever_first')scheduleBody.append(p('p','لو المسافة والمدة مذكورين، الموعد بأيهما ييجي الأول.','schedule-metadata'));
+ const intervalRows=items=>scheduleTable(['البند','الإجراء','الفترة',...(comparison?['مقارنة بسجلك']:[])],items.map(item=>{
+   const next=scheduleInterval(item,unit),first=item.first?scheduleInterval(item.first,unit):null;
+   const when=p('span',next==='—'&&first?'أول مرة: '+first:next);
+   if(first&&next!=='—')when.append(p('small','أول مرة: '+first));
+   return [scheduleItemLabel(item),scheduleActions[item.action]??'—',when,...(comparison?[Object.hasOwn(scheduleActions,item.action)?compare(item,item.action):'—']:[])];
+  }),false,items.map(item=>item.action));
  if(data.format==='checkpoint_matrix'){
   if(!Array.isArray(data.checkpoints)||!data.checkpoints.length||data.checkpoints.length>100)throw Error('format');
   const checkpoints=data.checkpoints.map(x=>scheduleInterval(x,unit));
@@ -83,13 +89,10 @@ function displaySchedule(data,ref){
   const all=p('details','','schedule-detail-toggle'), summary=p('summary','عرض الجدول الكامل (اسحب يمين وشمال)');
   all.append(summary,scheduleTable(['البند',...checkpoints],data.items.map(item=>[scheduleItemLabel(item),...checkpoints.map((_,n)=>scheduleActions[getAction(item,n)]??'—')]),true,data.items.map(item=>checkpoints.map((_,n)=>getAction(item,n)))));
   scheduleBody.append(controls,detail,all);
+  if(Array.isArray(data.intervals)&&data.intervals.length)scheduleBody.append(p('p','بنود لها فترات منفصلة عن أعمدة الجدول','schedule-metadata'),intervalRows(data.intervals));
  }else if(data.format==='interval_excerpt'){
   scheduleBody.append(p('p','البنود المتحقّق منها من الجدول، مش كل بنوده.','schedule-metadata'));
-  scheduleBody.append(scheduleTable(['البند','الإجراء','الفترة',...(comparison?['مقارنة بسجلك']:[])],data.items.map(item=>{
-   const when=p('span',scheduleInterval(item,unit));
-   if(item.first)when.append(p('small','أول مرة: '+scheduleInterval(item.first,unit)));
-   return [scheduleItemLabel(item),scheduleActions[item.action]??'—',when,...(comparison?[Object.hasOwn(scheduleActions,item.action)?compare(item,item.action):'—']:[])];
-  }),false,data.items.map(item=>item.action)));
+  scheduleBody.append(intervalRows(data.items));
  }else throw Error('format');
  if(Array.isArray(data.notes_ar)&&data.notes_ar.length){
   const refs=p('details','','schedule-detail-toggle');refs.append(p('summary','ملاحظات الجدول'));

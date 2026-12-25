@@ -26,10 +26,11 @@ function addServiceMonths(date,months){
 const matchItemKey=item=>JSON.stringify([item.item,item.condition??'']);
 function scheduleEntries(data){
  const results=[];
- for(const item of data.items){
-  const actions=data.format==='checkpoint_matrix'?Object.keys(item.actions??{}):[item.action];
+ const matrixRows=data.format==='checkpoint_matrix';
+ for(const [item,matrix] of [...data.items.map(item=>[item,matrixRows]),...(Array.isArray(data.intervals)?data.intervals.map(item=>[item,false]):[])]){
+  const actions=matrix?Object.keys(item.actions??{}):[item.action];
   for(const action of actions)if(Object.hasOwn(scheduleActions,action)){
-   const points=data.format==='checkpoint_matrix'?(item.actions[action]??[]).map(n=>data.checkpoints[n]).filter(Boolean):null;
+   const points=matrix?(item.actions[action]??[]).map(n=>data.checkpoints[n]).filter(Boolean):null;
    if(points&&!points.length)continue;
    results.push({item,action,key:matchItemKey(item),label:String(item.label??item.item),points});
   }
@@ -58,6 +59,7 @@ function compareService(path,entry,context,origin){
  const last=latestLinked(path,entry,context.history);
  if(entry.item.condition)return {last,target:null,state:'conditional'};
  if(!entry.points){
+  if(last&&entry.item.first&&!positive(entry.item.distance)&&!positive(entry.item.months))return {last,target:null,state:'ended'};
   const target=last?scheduleTarget(entry.item,last.km,last.date):scheduleTarget(entry.item.first??entry.item,0,origin);
   return {last,target,state:reachedTarget(target,context)?'reached':'open'};
  }
@@ -93,7 +95,7 @@ function normalizedService(text){
  .replace(/(?:البوجيهات|بوجيهات|شمعات الاشعال)/g,'بوجيهات').replace(/(?:الكاوتشات?|الاطارات|اطارات)/g,'اطارات')
  .replace(/(?:الفرامل|فرامل)/g,'فرامل').replace(/[^\p{L}\p{N} ]/gu,' ').trim();
 }
-const actionCues={inspect:/فحص|كشف|مراجعه|اختبار|قياس|inspect/,replace:/تغيير|غيرت|غيرنا|تبديل|استبدال|replace/,add:/اضافه|تزويد|زودت|top up/,rotate:/تدوير|تبديل اماكن|تبديل مواقع|rotate/};
+const actionCues={inspect:/فحص|كشف|مراجعه|اختبار|قياس|inspect/,replace:/تغيير|غيرت|غيرنا|تبديل|استبدال|replace/,add:/اضافه|تزويد|زودت|top up/,rotate:/تدوير|تبديل اماكن|تبديل مواقع|rotate/,tighten:/تربيط|شد مسامير|tighten/};
 function itemScore(line,entry){
  const a=normalizedService(line),b=normalizedService(entry.label);
  const wanted=Object.keys(actionCues).filter(key=>actionCues[key].test(a));
@@ -126,7 +128,7 @@ function checkedScheduleLinks(links,job){
  const seen=new Set();
  return links.map(link=>{
   if(!link||typeof link!=='object'||typeof link.path!=='string'||!referencePath.test(link.path)||typeof link.item!=='string'||link.item.length>600||
-   !['inspect','replace','add','rotate'].includes(link.action)||typeof link.line!=='string'||link.line.length>1500||!Number.isInteger(link.n)||
+   !['inspect','replace','add','rotate','tighten'].includes(link.action)||typeof link.line!=='string'||link.line.length>1500||!Number.isInteger(link.n)||
    !lines.some(row=>row.n===link.n&&row.line===link.line))throw Error('link');
   const key=JSON.stringify([link.line,link.n]);if(seen.has(key))throw Error('duplicate link');seen.add(key);
   return {line:link.line,n:link.n,path:link.path,item:link.item,action:link.action};
