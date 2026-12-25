@@ -21,16 +21,20 @@ function scheduleInterval(value,unit){
  const mo=Number.isFinite(value?.months)?fmt.format(value.months)+' شهر':'';
  return [km,mo].filter(Boolean).join(' / ')||'—';
 }
-function scheduleTable(headers,rows,matrix=false){
+function scheduleTable(headers,rows,matrix=false,rowActions=[]){
  const wrap=p('div','','schedule-table-wrap');wrap.tabIndex=0;
  wrap.setAttribute('role','region');wrap.setAttribute('aria-label','جدول بنود الصيانة');
  const table=p('table','','schedule-table'+(matrix?' matrix-table':''));
  const top=p('thead',''),tr=p('tr','');top.append(tr);
  for(const label of headers){const th=p('th',label);th.scope='col';tr.append(th)}
  const body=p('tbody','');
- for(const row of rows){
-  const r=p('tr','');for(const [i,v] of row.entries()){
+ for(const [rowIndex,row] of rows.entries()){
+  const r=p('tr','');
+  if(!matrix&&Object.hasOwn(scheduleActions,rowActions[rowIndex]))r.dataset.action=rowActions[rowIndex];
+  for(const [i,v] of row.entries()){
    const cell=p(i===0?'th':'td','');if(i===0)cell.scope='row';
+   const action=matrix&&i>0?rowActions[rowIndex]?.[i-1]:null;
+   if(Object.hasOwn(scheduleActions,action))cell.dataset.action=action;
    if(typeof v==='string')cell.textContent=v;else if(v)cell.append(v);
    r.append(cell);
   }body.append(r);
@@ -66,12 +70,12 @@ function displaySchedule(data){
   const detail=p('div','');
   const renderPoint=()=>{
    const point=Number(select.value);
-   const pointRows=data.items.map(item=>[item,getAction(item,point)]).filter(([,a])=>a).map(([item,a])=>[scheduleItemLabel(item),scheduleActions[a]]);
-   detail.replaceChildren(pointRows.length?scheduleTable(['البند','الإجراء'],pointRows):p('p','مفيش بنود واضحة مسجّلة للفترة دي.'));
+   const pointRows=data.items.map(item=>[item,getAction(item,point)]).filter(([,a])=>a);
+   detail.replaceChildren(pointRows.length?scheduleTable(['البند','الإجراء'],pointRows.map(([item,a])=>[scheduleItemLabel(item),scheduleActions[a]]),false,pointRows.map(([,a])=>a)):p('p','مفيش بنود واضحة مسجّلة للفترة دي.'));
   };
   select.addEventListener('change',renderPoint);renderPoint();
   const all=p('details','','schedule-detail-toggle'), summary=p('summary','عرض الجدول الكامل (اسحب يمين وشمال)');
-  all.append(summary,scheduleTable(['البند',...checkpoints],data.items.map(item=>[scheduleItemLabel(item),...checkpoints.map((_,n)=>scheduleActions[getAction(item,n)]??'—')]),true));
+  all.append(summary,scheduleTable(['البند',...checkpoints],data.items.map(item=>[scheduleItemLabel(item),...checkpoints.map((_,n)=>scheduleActions[getAction(item,n)]??'—')]),true,data.items.map(item=>checkpoints.map((_,n)=>getAction(item,n)))));
   scheduleBody.append(controls,detail,all);
  }else if(data.format==='interval_excerpt'){
   scheduleBody.append(p('p','البنود المتحقّق منها من الجدول، مش كل بنوده.','schedule-metadata'));
@@ -79,7 +83,7 @@ function displaySchedule(data){
    const when=p('span',scheduleInterval(item,unit));
    if(item.first)when.append(p('small','أول مرة: '+scheduleInterval(item.first,unit)));
    return [scheduleItemLabel(item),scheduleActions[item.action]??'—',when];
-  })));
+  }),false,data.items.map(item=>item.action)));
  }else throw Error('format');
  if(Array.isArray(data.notes_ar)&&data.notes_ar.length){
   const refs=p('details','','schedule-detail-toggle');refs.append(p('summary','ملاحظات الجدول'));

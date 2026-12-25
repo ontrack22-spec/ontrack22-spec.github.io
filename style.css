@@ -241,3 +241,6 @@ button.vehicle-icon:hover{filter:brightness(1.06)}
 .schedule-detail-toggle{margin-top:12px}
 .schedule-detail-toggle summary{color:#165749;cursor:pointer;font-weight:700}
 .schedule-metadata{font-size:.82rem;color:#4c6567}
+
+.schedule-table tbody tr[data-action="inspect"]>*,.schedule-table.matrix-table td[data-action="inspect"]{background:#eaf3ee;color:#194638}
+.schedule-table tbody tr[data-action="replace"]>*,.schedule-table.matrix-table td[data-action="replace"]{background:#fce8e7;color:#782a2d}
