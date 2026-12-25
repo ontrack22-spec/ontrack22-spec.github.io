@@ -189,7 +189,7 @@ function initDriveBackup(){
  const clientId='794022496803-umjd0m5ksl1mtj9dpttc8km34dcj8s61.apps.googleusercontent.com';
  const nodes={};for(const id of ['connect','now','disconnect','auto','status','last','open','account'])nodes[id]=el('drive-'+id);
  let config={};try{config=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
- let token='',expires=0,identity='',account='',requesting=false,uploading=false,gis=null,lastTry=0;
+ let token='',expires=0,identity='',account='',requesting=false,uploading=false,downloading=false,gis=null,lastTry=0;
  const persist=()=>{try{localStorage.setItem(key,JSON.stringify(config));return true}catch{return false}};
  if(config.oauthClientId!==clientId){
   config={oauthClientId:clientId,auto:false,device:config.device};
@@ -199,12 +199,13 @@ function initDriveBackup(){
  const authorized=()=>Boolean(token&&identity&&Date.now()<expires);
  function render(){
   nodes.connect.textContent=config.linked?'إعادة ربط حساب Google':'ربط حساب Google';
-  nodes.connect.disabled=requesting||uploading;
+  nodes.connect.disabled=requesting||uploading||downloading;
+  el('restore-drive').disabled=requesting||uploading||downloading;
   nodes.account.hidden=!config.email;
   nodes.account.textContent=config.email?'حساب النسخ: '+config.email:'';
-  nodes.auto.disabled=!authorized()||uploading;
-  nodes.now.disabled=!authorized()||uploading||!storageReady||!navigator.onLine;
-  nodes.disconnect.hidden=!config.linked;nodes.disconnect.disabled=requesting||uploading;
+  nodes.auto.disabled=!authorized()||uploading||downloading;
+  nodes.now.disabled=!authorized()||uploading||downloading||!storageReady||!navigator.onLine||(!cars.length&&!allRows.length);
+  nodes.disconnect.hidden=!config.linked;nodes.disconnect.disabled=requesting||uploading||downloading;
   nodes.auto.checked=Boolean(config.auto);
   const last=config.last;
   nodes.last.textContent=last?.time?'آخر نسخة: '+new Date(last.time).toLocaleString('ar-EG'):'لسه مفيش نسخة على درايف.';
@@ -227,7 +228,7 @@ function initDriveBackup(){
  }
  function due(){return config.last?.day!==localDate()||config.last?.identity!==identity}
  async function backup(manual=false){
-  if(uploading||!authorized()||!storageReady||!navigator.onLine)return;
+  if(uploading||downloading||!authorized()||!storageReady||!navigator.onLine||(!cars.length&&!allRows.length))return;
   if(!manual&&(!config.auto||!due()||document.visibilityState!=='visible'||Date.now()-lastTry<60000))return;
   lastTry=Date.now();
   uploading=true;render();status('جاري رفع النسخة…');
@@ -256,7 +257,7 @@ function initDriveBackup(){
   }finally{uploading=false;render()}
  }
  nodes.connect.onclick=async ()=>{
-  if(requesting||uploading)return;
+  if(requesting||uploading||downloading)return;
   if(!navigator.onLine){status('اتصل بالإنترنت الأول.');return}
   // If the library isn't ready, load it first and preserve a fresh user gesture for the popup.
   if(!window.google?.accounts?.oauth2){
@@ -289,6 +290,38 @@ function initDriveBackup(){
   }catch{finish('ما قدرناش نفتح نافذة Google. جرّب تاني.')}
  };
  nodes.now.onclick=()=>void backup(true);
+ el('restore-drive').onclick=async()=>{
+  if(!restoreUI.canRestore()||requesting||uploading||downloading)return;
+  if(!navigator.onLine){restoreUI.notice('اتصل بالإنترنت عشان ترجع نسخة من Drive.');return}
+  if(!authorized()){restoreUI.notice('اربط حساب Google اللي حفظت عليه النسخة، وبعدها اضغط الزر ده تاني.');return}
+  downloading=true;render();restoreUI.notice('جاري البحث عن آخر نسخة على Drive…');
+  try{
+   const q=new URLSearchParams({q:"trashed = false and mimeType = 'application/json' and name contains 'Car-maintenance-'",spaces:'drive',orderBy:'modifiedTime desc',fields:'nextPageToken,files(id,name,modifiedTime,size)',pageSize:'30'});
+   let page, checked=0;
+   do{
+    if(page)q.set('pageToken',page);
+    const result=await request(api+'?'+q);
+    for(const file of result.files??[]){
+     if(!/^Car-maintenance-\d{4}-\d{2}-\d{2}-[0-9a-f]{8}\.json$/i.test(file.name||'')||!file.id)continue;
+     if(!Number.isFinite(Number(file.size))||Number(file.size)>5*1024*1024){restoreUI.notice('ملف النسخة مش بالحجم المدعوم للاستعادة.');return}
+     const snapshot=validateRestore(await request(api+'/'+encodeURIComponent(file.id)+'?alt=media'));
+     if(!snapshot.cars.length&&!snapshot.records.length)continue;
+     if(!restoreUI.canRestore())return;
+     const time=Date.parse(file.modifiedTime);
+     const label=Number.isFinite(time)?new Date(time).toLocaleString('ar-EG'):'تاريخ غير متاح';
+     restoreUI.preview(snapshot,'المصدر: Google Drive · آخر حفظ: '+label);
+     return;
+    }
+    page=result.nextPageToken;
+   }while(page&&++checked<4);
+   restoreUI.notice('مفيش نسخة Ontrack فيها بيانات ظاهرة على الحساب ده. اتأكد إنك رابط نفس الإيميل اللي حفظت عليه النسخة.');
+  }catch(error){
+   if(error.status===401){token='';expires=0;restoreUI.notice('إذن Google انتهى. اعمل إعادة ربط وحاول تاني.')}
+   else if(error.status===403)restoreUI.notice('Google ما سمحش بقراءة النسخة. اتأكد من الحساب اللي اتعمل عليه الباك أب.');
+   else if(error.message==='invalid')restoreUI.notice('آخر ملف نسخة مش صالح للاستعادة. جرّب ملف JSON سليم.');
+   else restoreUI.notice('ما قدرناش نجيب نسخة Drive. جرّب تاني لما النت يبقى مستقر.');
+  }finally{downloading=false;render()}
+ };
  nodes.auto.onchange=()=>{if(!authorized()){render();return}config.auto=nodes.auto.checked;persist();if(config.auto){lastTry=0;void backup()}};
  nodes.disconnect.onclick=()=>{
   config.linked=false;config.auto=false;delete config.email;delete config.identity;delete config.last;persist();token='';identity='';account='';expires=0;
@@ -304,7 +337,7 @@ function initDriveBackup(){
  if(navigator.onLine)void sdk().catch(()=>{});
  document.addEventListener('visibilitychange',tick);window.addEventListener('online',tick);window.addEventListener('offline',render);setInterval(tick,30000);render();
 }
-initDriveBackup();
+
 
 function validateRestore(data){
  const bad=()=>{throw Error('invalid')};
@@ -356,11 +389,21 @@ function initRestore(){
  const pick=el('restore-pick'), input=el('restore-file'), dialog=el('restore-dialog'), apply=el('restore-apply'), cancel=el('restore-cancel'), status=el('restore-status'), err=el('restore-error');
  let snapshot=null, saving=false;
  const nonempty='فيه بيانات على الجهاز ده. حفاظًا عليها، الاستعادة متاحة في سجل فاضي بس.';
+ function canRestore(){
+  if(!storageReady){status.textContent='التخزين المحلي لسه مش متاح. جرّب تاني بعد ما التطبيق يفتح.';return false}
+  if(busy||dialog.open)return false;
+  if(cars.length||allRows.length){status.textContent=nonempty;return false}
+  return true;
+ }
+ function preview(imported,source=''){
+  snapshot=imported;
+  el('restore-summary').textContent='عربيات إضافية: '+fmt.format(snapshot.cars.length)+' · سجلات صيانة: '+fmt.format(snapshot.records.length);
+  el('restore-source').textContent=source;el('restore-source').hidden=!source;
+  err.textContent='';status.textContent='';dialog.showModal();
+ }
  pick.onclick=()=>{
   status.textContent='';
-  if(!storageReady){status.textContent='التخزين المحلي لسه مش متاح. جرّب تاني بعد ما التطبيق يفتح.';return}
-  if(busy)return;
-  if(cars.length||allRows.length){status.textContent=nonempty;return}
+  if(!canRestore())return;
   input.value='';input.click();
  };
  input.onchange=async ()=>{
@@ -369,8 +412,7 @@ function initRestore(){
   try{
    snapshot=validateRestore(JSON.parse((await file.text()).replace(/^\uFEFF/,'')));
    if(!snapshot.cars.length&&!snapshot.records.length){status.textContent='النسخة دي مفيهاش عربيات مضافة أو سجلات صيانة.';snapshot=null;return}
-   el('restore-summary').textContent='عربيات إضافية: '+fmt.format(snapshot.cars.length)+' · سجلات صيانة: '+fmt.format(snapshot.records.length);
-   err.textContent='';status.textContent='';dialog.showModal();
+   if(canRestore())preview(snapshot);
   }catch{snapshot=null;status.textContent='الملف مش نسخة JSON صالحة من Ontrack.';}
  };
  cancel.onclick=()=>{if(!saving)dialog.close()};
@@ -389,5 +431,7 @@ function initRestore(){
    else err.textContent=e.message==='not-empty'?nonempty:'الاستعادة ما تمتش، والبيانات الموجودة ما اتغيرتش.';
   }finally{busy=false;saving=false;apply.disabled=false;cancel.disabled=false;}
  };
+ return {canRestore,preview,notice:message=>{status.textContent=message}};
 }
-initRestore();
+const restoreUI=initRestore();
+initDriveBackup();

@@ -144,3 +144,5 @@ body:has(.maintenance-dialog[open]){overflow:hidden}
 .home-privacy{margin-top:12px;color:#e2eee9;font-size:.8rem}.home-privacy a{color:inherit;text-underline-offset:.2em}
 
 .restore-card #restore-pick{margin-top:12px}.restore-card #restore-status:not(:empty),#restore-error:not(:empty){margin-top:8px}#restore-summary{font-weight:750;margin-bottom:6px}
+
+.restore-card #restore-pick{margin-top:0}.restore-card #restore-source{margin-bottom:6px;color:#48645f;overflow-wrap:anywhere}
