@@ -113,11 +113,36 @@ const carDetailsDialog=el('car-details-dialog'),carDetailsForm=el('car-details-f
 const carDetailsSave=el('car-details-save'),carDetailsCancel=el('car-details-cancel'),carDetailsError=el('car-details-error');
 let detailsCarId=null;
 const getDetailsField=name=>carDetailsForm.elements.namedItem(name);
+const carTypeSelect=el('car-type-select'), carTypeCustom=el('car-type-custom');
+const customTypeChoice='__custom__';
+let carTypeOptions=[];
+function parseCarTypes(text){
+ if(text.length>50000)return [];
+ return [...new Set(text.split(/\r?\n/).map(line=>line.trim()).filter(line=>line&&!line.startsWith('#')&&line.length<=80&&line!==customTypeChoice))].slice(0,300);
+}
+async function fetchCarTypes(){
+ try{
+  const res=await fetch('./vehicle-types.txt',{cache:'no-cache'});
+  if(res.ok&&!res.headers.get('content-type')?.includes('text/html'))carTypeOptions=parseCarTypes(await res.text());
+ }catch{/* Manual entry remains available without a loaded catalog. */}
+}
+function setCarTypeOptions(saved){
+ carTypeSelect.replaceChildren(new Option('اختار نوع السيارة',''),...carTypeOptions.map(type=>new Option(type,type)),new Option('أخرى (اكتب النوع)',customTypeChoice));
+ carTypeSelect.value=!saved?'':carTypeOptions.includes(saved)?saved:customTypeChoice;
+ carTypeCustom.hidden=carTypeSelect.value!==customTypeChoice;
+ getDetailsField('type').value=saved??'';
+}
+carTypeSelect.addEventListener('change',()=>{
+ carTypeCustom.hidden=carTypeSelect.value!==customTypeChoice;
+ if(!carTypeCustom.hidden)getDetailsField('type').focus();
+});
+void fetchCarTypes();
 function openCarDetails(car){
  if(!storageReady||busy)return;
  detailsCarId=car.id;
  el('car-details-name').textContent=car.name;
  for(const name of Object.keys(carDetailLimits))getDetailsField(name).value=car[name]??'';
+ setCarTypeOptions(car.type);
  carDetailsError.textContent='';
  carDetailsDialog.showModal();
 }
@@ -130,7 +155,7 @@ carDetailsForm.addEventListener('submit',async event=>{
  if(!car)return;
  let details;
  try{
-  details=cleanCarDetails(Object.fromEntries(Object.keys(carDetailLimits).map(name=>[name,getDetailsField(name).value])));
+  details=cleanCarDetails(Object.fromEntries(Object.keys(carDetailLimits).map(name=>[name,name==='type'&&carTypeSelect.value!==customTypeChoice?carTypeSelect.value:getDetailsField(name).value])));
  }catch(error){
   const messages={modelYear:'اكتب سنة الموديل من أربع أرقام، مثل ٢٠١٣.',ownerPhone:'اكتب رقم موبايل صحيح بالأرقام.'};
   carDetailsError.textContent=messages[error.message]??'البيانات أطول من الحد المسموح.';

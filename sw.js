@@ -1,6 +1,11 @@
-const cacheName='car-maintenance-cache-v23';
+const cacheName='car-maintenance-cache-v24';
 const scope=new URL(self.registration.scope);
-const urls=['./','./index.html','./privacy.html','./style.css?v=23','./app.js?v=23','./app.webmanifest?v=20','./icon.svg','./icon-192.png','./icon-512.png'].map(p=>new URL(p,scope).href);
+const catalog=new URL('./vehicle-types.txt',scope).href;
+const urls=['./','./index.html','./privacy.html','./vehicle-types.txt','./style.css?v=24','./app.js?v=24','./app.webmanifest?v=20','./icon.svg','./icon-192.png','./icon-512.png'].map(p=>new URL(p,scope).href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(cacheName);await cache.addAll(urls.map(url=>new Request(url,{cache:'reload'})));await self.skipWaiting()})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const k of await caches.keys()){if(k.startsWith('car-maintenance-cache-')&&k!==cacheName)await caches.delete(k)}await self.clients.claim()})()));
-self.addEventListener('fetch',event=>{const r=event.request;if(r.method!=='GET'||!r.url.startsWith(scope.href))return;if(r.mode==='navigate'){event.respondWith(fetch(r).catch(async()=>await caches.match(new URL(r.url).pathname===new URL('./privacy.html',scope).pathname?new URL('./privacy.html',scope).href:new URL('./index.html',scope).href)||Response.error()));return}if(urls.includes(r.url))event.respondWith(caches.match(r).then(hit=>hit||fetch(r)))});
+self.addEventListener('fetch',event=>{const r=event.request;if(r.method!=='GET'||!r.url.startsWith(scope.href))return;if(r.url===catalog){event.respondWith((async()=>{
+ const cache=await caches.open(cacheName);
+ try{const response=await fetch(r);if(response.ok&&!response.headers.get('content-type')?.includes('text/html')){await cache.put(catalog,response.clone()).catch(()=>{});return response}}catch{}
+ return await cache.match(catalog)||Response.error();
+ })());return}if(r.mode==='navigate'){event.respondWith(fetch(r).catch(async()=>await caches.match(new URL(r.url).pathname===new URL('./privacy.html',scope).pathname?new URL('./privacy.html',scope).href:new URL('./index.html',scope).href)||Response.error()));return}if(urls.includes(r.url))event.respondWith(caches.match(r).then(hit=>hit||fetch(r)))});
