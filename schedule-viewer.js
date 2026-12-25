@@ -3,7 +3,7 @@ const scheduleDialog=el('schedule-dialog');
 const scheduleChoices=el('schedule-choices'),scheduleBody=el('schedule-body');
 const scheduleStatus=el('schedule-status');
 const scheduleActions={inspect:'فحص',replace:'تغيير',add:'إضافة',rotate:'تدوير'};
-let scheduleRequest=0;
+let scheduleRequest=0,scheduleFromCatalog=false;
 const scheduleMarket=code=>({EG:'مصر',US:'الولايات المتحدة'})[code]??code;
 function scheduleMatches(actual,label){
  const key=normalizedBrandSearch(actual||'');
@@ -54,11 +54,11 @@ function displaySchedule(data,ref){
   :'اتأكد إن كود العربية والجيل والموتور والفتيس مطابقين للمصدر قبل ما تعتمد على الجدول.';
  const meta=[scheduleMarket(data.scope.market),data.scope.variant,data.scope.year?String(data.scope.year):null,data.scope.engine,data.scope.transmission].filter(Boolean).join(' · ');
  scheduleBody.replaceChildren(p('p',meta,'schedule-scope'),p('p',warning,'schedule-caution'));
- const comparison=typeof scheduleComparison==='function'?scheduleComparison(ref,data):null;
+ const comparison=!scheduleFromCatalog&&typeof scheduleComparison==='function'?scheduleComparison(ref,data):null;
  const comparisons=new Map(comparison?scheduleEntries(data).map(entry=>[JSON.stringify([entry.key,entry.action]),entry]):[]);
  const compare=(item,action)=>{const entry=comparisons.get(JSON.stringify([matchItemKey(item),action]));return entry?comparisonCell(ref.path,entry,comparison.context,comparison.origin):'—'};
  if(comparison)scheduleBody.append(p('p','المقارنة بتستخدم البنود اللي ربطتها بنفسك وآخر عداد مسجّل. الوصول لموعد في الجدول مش دليل إن البند ما اتعملش.','schedule-metadata'));
- else if(data.scope.market==='EG')scheduleBody.append(p('p','عشان تظهر المقارنة هنا، اختار الجدول المطابق في «اربط ببند من جدول الصيانة» داخل سجل الصيانة.','schedule-metadata'));
+ else if(!scheduleFromCatalog&&data.scope.market==='EG')scheduleBody.append(p('p','عشان تظهر المقارنة هنا، اختار الجدول المطابق في «اربط ببند من جدول الصيانة» داخل سجل الصيانة.','schedule-metadata'));
 
  const source=new URL(data.source?.url);
  if(source.protocol==='https:'){
@@ -111,9 +111,10 @@ async function chooseSchedule(ref,choice){
   scheduleBody.replaceChildren();scheduleStatus.textContent='الجدول ما اتحمّلش. جرّب تاني لما تكون متصل بالإنترنت.';
  }
 }
-async function openSchedule(){
- if(!storageReady||scheduleDialog.open)return;
- const car=listedCars().find(item=>item.id===activeCar);
+async function openSchedule(catalogCar=null){
+ if((!catalogCar&&!storageReady)||scheduleDialog.open)return;
+ const car=catalogCar??listedCars().find(item=>item.id===activeCar);
+ scheduleFromCatalog=!!catalogCar;
  if(!car)return;
  const ticket=++scheduleRequest;
  el('schedule-car').textContent=car.type?[car.type,car.model].filter(Boolean).join(' · '):car.name;
@@ -145,6 +146,6 @@ async function openSchedule(){
   scheduleStatus.textContent='مش قادرين نحمّل مكتبة الجداول دلوقتي. جرّب تاني مع اتصال بالإنترنت.';
  }
 }
-el('active-car-icon').addEventListener('click',openSchedule);
+el('active-car-icon').addEventListener('click',()=>openSchedule());
 el('schedule-close').onclick=()=>scheduleDialog.close();
 scheduleDialog.addEventListener('close',()=>{scheduleRequest++});
