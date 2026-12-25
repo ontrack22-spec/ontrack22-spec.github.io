@@ -305,3 +305,89 @@ function initDriveBackup(){
  document.addEventListener('visibilitychange',tick);window.addEventListener('online',tick);window.addEventListener('offline',render);setInterval(tick,30000);render();
 }
 initDriveBackup();
+
+function validateRestore(data){
+ const bad=()=>{throw Error('invalid')};
+ const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+ const key=x=>Number.isSafeInteger(x)&&x>=0;
+ const text=(x,max,optional=false)=>{if(optional&&x==null)return '';if(typeof x!=='string'||x.length>max)bad();return x};
+ const number=x=>{if(x==null)return null;if(typeof x!=='number'||!Number.isFinite(x)||x<0)bad();return x};
+ if(!object(data)||data.version!==3||!Array.isArray(data.cars)||!Array.isArray(data.records)||data.cars.length>500||data.records.length>10000)bad();
+ const carIds=new Set([0]);let defaultSeen=false;
+ const importedCars=[];
+ for(const row of data.cars){
+  if(!object(row)||!key(row.id)||!text(row.name,120).trim())bad();
+  if(row.id===0){if(defaultSeen)bad();defaultSeen=true;continue}
+  if(carIds.has(row.id))bad();
+  carIds.add(row.id);importedCars.push({id:row.id,name:row.name});
+ }
+ const ids=new Set(), importedRecords=[];
+ for(const row of data.records){
+  if(!object(row)||!key(row.id)||row.id===0||ids.has(row.id))bad();
+  const carId=row.carId??0;
+  if(!key(carId)||!carIds.has(carId))bad();
+  const date=text(row.date,10);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date.slice(0,4)==='0000')bad();
+  const parsed=new Date(date+'T00:00:00Z');
+  if(!Number.isFinite(+parsed)||parsed.toISOString().slice(0,10)!==date)bad();
+  const job=text(row.job,5*1024*1024);
+  if(!job.trim())bad();
+  if(row.system!=null&&!systems.some(([id])=>id!=='all'&&id===row.system))bad();
+  ids.add(row.id);importedRecords.push({id:row.id,carId,date,job,km:number(row.km),cost:number(row.cost),shop:text(row.shop,1000,true),note:text(row.note,2000,true),system:row.system??null});
+ }
+ return {cars:importedCars,records:importedRecords};
+}
+function commitRestore(snapshot){
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(['cars','maintenance'],'readwrite');
+  const carsStore=tx.objectStore('cars'),recordsStore=tx.objectStore('maintenance');
+  const c=carsStore.count(),r=recordsStore.count();let finished=0,reason='';
+  const ready=()=>{if(++finished!==2)return;
+   if(c.result||r.result){reason='not-empty';tx.abort();return}
+   try{for(const row of snapshot.cars)carsStore.add(row);for(const row of snapshot.records)recordsStore.add(row)}
+   catch{tx.abort()}
+  };
+  c.onsuccess=ready;r.onsuccess=ready;
+  tx.oncomplete=()=>resolve();
+  tx.onabort=()=>reject(Error(reason||'write-failed'));
+ });
+}
+function initRestore(){
+ const pick=el('restore-pick'), input=el('restore-file'), dialog=el('restore-dialog'), apply=el('restore-apply'), cancel=el('restore-cancel'), status=el('restore-status'), err=el('restore-error');
+ let snapshot=null, saving=false;
+ const nonempty='فيه بيانات على الجهاز ده. حفاظًا عليها، الاستعادة متاحة في سجل فاضي بس.';
+ pick.onclick=()=>{
+  status.textContent='';
+  if(!storageReady){status.textContent='التخزين المحلي لسه مش متاح. جرّب تاني بعد ما التطبيق يفتح.';return}
+  if(busy)return;
+  if(cars.length||allRows.length){status.textContent=nonempty;return}
+  input.value='';input.click();
+ };
+ input.onchange=async ()=>{
+  const file=input.files?.[0];if(!file||saving)return;
+  if(file.size>5*1024*1024){status.textContent='الملف أكبر من الحد المسموح (٥ ميجابايت).';return}
+  try{
+   snapshot=validateRestore(JSON.parse((await file.text()).replace(/^\uFEFF/,'')));
+   if(!snapshot.cars.length&&!snapshot.records.length){status.textContent='النسخة دي مفيهاش عربيات مضافة أو سجلات صيانة.';snapshot=null;return}
+   el('restore-summary').textContent='عربيات إضافية: '+fmt.format(snapshot.cars.length)+' · سجلات صيانة: '+fmt.format(snapshot.records.length);
+   err.textContent='';status.textContent='';dialog.showModal();
+  }catch{snapshot=null;status.textContent='الملف مش نسخة JSON صالحة من Ontrack.';}
+ };
+ cancel.onclick=()=>{if(!saving)dialog.close()};
+ dialog.addEventListener('cancel',e=>{if(saving)e.preventDefault()});
+ dialog.addEventListener('close',()=>{snapshot=null;input.value=''});
+ apply.onclick=async ()=>{
+  if(!snapshot||saving||busy||!storageReady)return;
+  busy=true;saving=true;apply.disabled=true;cancel.disabled=true;err.textContent='';
+  let saved=false;
+  try{
+   await commitRestore(snapshot);saved=true;
+   cars=await transact('readonly',s=>s.getAll(),'cars');await refresh();dialog.close();
+   status.textContent='تمت استعادة العربيات وسجلات الصيانة على الجهاز ده.';
+  }catch(e){
+   if(saved){dialog.close();status.textContent='البيانات اتحفظت، بس العرض ما اتحدّثش. افتح التطبيق تاني.';}
+   else err.textContent=e.message==='not-empty'?nonempty:'الاستعادة ما تمتش، والبيانات الموجودة ما اتغيرتش.';
+  }finally{busy=false;saving=false;apply.disabled=false;cancel.disabled=false;}
+ };
+}
+initRestore();

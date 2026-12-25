@@ -142,3 +142,5 @@ body:has(.maintenance-dialog[open]){overflow:hidden}
 .drive-card{margin-top:22px;padding:clamp(12px,4vw,19px);border:1px solid #d6e5df;border-radius:16px;background:#f7fbf9}.drive-card h2{margin-bottom:6px}.drive-card .controls{margin:12px 0;flex-wrap:wrap}.drive-auto{display:flex;align-items:center;gap:8px}.drive-auto input{width:1.1rem;height:1.1rem;accent-color:#185c50}.drive-card details{margin-top:12px;border-top:1px solid #d6e5df;padding-top:10px}.drive-card details p{margin:8px 0;overflow-wrap:anywhere}.drive-card summary{cursor:pointer;color:#185c50;font-weight:650}.drive-card #drive-status,.drive-card #drive-last{margin-top:8px;overflow-wrap:anywhere}.drive-card [hidden]{display:none}
 
 .home-privacy{margin-top:12px;color:#e2eee9;font-size:.8rem}.home-privacy a{color:inherit;text-underline-offset:.2em}
+
+.restore-card #restore-pick{margin-top:12px}.restore-card #restore-status:not(:empty),#restore-error:not(:empty){margin-top:8px}#restore-summary{font-weight:750;margin-bottom:6px}
