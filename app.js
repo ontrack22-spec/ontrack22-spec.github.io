@@ -299,7 +299,13 @@ function renderCars(){
   const logo=p('span','','car-list-brand-mark');logo.append(vehicleBrandIcon(car.type??''));
   vehicle.append(logo,identity);actions.append(settings);li.append(vehicle,actions);return li;
  }));
- el('active-car').textContent=(list.find(car=>car.id===activeCar)??list[0]).name;
+ const homeCar=list.find(car=>car.id===activeCar)??list[0];
+ el('active-car').textContent=homeCar.type?.trim()||homeCar.name;
+ const homeModel=el('active-car-model');
+ homeModel.textContent=homeCar.model?.trim()||'';
+ homeModel.hidden=!homeModel.textContent;
+ homeModel.dir='auto';
+ el('active-car-icon').replaceChildren(vehicleBrandIcon(homeCar.type??''));
 }
 async function refresh(){allRows=(await transact('readonly',s=>s.getAll())).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);rows=allRows.filter(row=>(row.carId??0)===activeCar);renderCars();
 el('count').textContent=fmt.format(rows.length);el('total').textContent=fmt.format(rows.reduce((a,b)=>a+(b.cost??0),0))+' ج.م.';el('export').disabled=!allRows.length&&!cars.length;renderSystemView();}

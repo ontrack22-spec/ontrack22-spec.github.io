@@ -201,3 +201,8 @@ body:has(.maintenance-dialog[open]){overflow:hidden}
 
 .car-list-vehicle{flex:1 1 135px;min-width:0;display:flex;align-items:center;gap:9px}
 .car-list-brand-mark{display:grid;place-items:center;width:50px;height:50px;flex:none;border:1px solid #e0e9e6;border-radius:12px;background:#fbfdfc}
+
+.vehicle-icon .brand-tile-logo:not(.has-brand-icon){color:inherit}
+.vehicle-icon .has-brand-icon{background-color:#f8fbfa;border-radius:12px}
+.vehicle-model{font-size:.83rem;color:#4c6567;line-height:1.35;margin:3px 0 0;overflow-wrap:anywhere;text-align:start}
+.vehicle-model[hidden]{display:none}
