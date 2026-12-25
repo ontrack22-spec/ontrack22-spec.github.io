@@ -80,7 +80,7 @@ function cleanCarDetails(input){
 }
 const carDetailsDialog=el('car-details-dialog'),carDetailsForm=el('car-details-form');
 const carDetailsSave=el('car-details-save'),carDetailsCancel=el('car-details-cancel'),carDetailsError=el('car-details-error');
-let detailsCarId=null;
+let detailsCarId=null,addingCar=false;
 const getDetailsField=name=>carDetailsForm.elements.namedItem(name);
 const carTypeSelect=el('car-type-select'), carTypeCustom=el('car-type-custom');
 const customTypeChoice='__custom__';
@@ -236,23 +236,29 @@ el('model-picker-clear').onclick=()=>chooseModel('');
 modelSearch.addEventListener('input',()=>{renderModelCards();modelGrid.scrollLeft=0});
 getDetailsField('type').addEventListener('change',brandChangedForModels);
 getDetailsField('model').addEventListener('input',updateModelLabel);
-function openCarDetails(car){
+function openCarDetails(car=null){
  if(!storageReady||busy)return;
- detailsCarId=car.id;
- el('car-details-name').textContent=car.name;
- for(const name of Object.keys(carDetailLimits))getDetailsField(name).value=car[name]??'';
- initialType=car.type??'';typeTouched=false;setCarTypeOptions(initialType);
- modelBrandDraft=initialType;modelManual=Boolean(car.model&&!modelsForBrand(initialType).includes(car.model));updateModelLabel();
+ addingCar=car===null;detailsCarId=car?.id??null;
+ el('car-details-title').textContent=addingCar?'إضافة عربية':'بيانات السيارة';
+ const caption=el('car-details-name');caption.textContent=car?.name??'';caption.hidden=addingCar;
+ carDetailsSave.textContent=addingCar?'حفظ العربية':'حفظ البيانات';
+ for(const name of Object.keys(carDetailLimits))getDetailsField(name).value=car?.[name]??'';
+ initialType=car?.type??'';typeTouched=false;setCarTypeOptions(initialType);
+ modelBrandDraft=initialType;modelManual=Boolean(car?.model&&!modelsForBrand(initialType).includes(car.model));updateModelLabel();
  carDetailsError.textContent='';
  carDetailsDialog.showModal();
 }
+el('car-add').onclick=()=>openCarDetails();
 carDetailsCancel.onclick=()=>{if(!carDetailsSave.disabled)carDetailsDialog.close()};
 carDetailsDialog.addEventListener('cancel',event=>{if(carDetailsSave.disabled)event.preventDefault()});
 carDetailsForm.addEventListener('submit',async event=>{
  event.preventDefault();
- if(!storageReady||busy||detailsCarId===null)return;
- const id=detailsCarId,car=listedCars().find(item=>item.id===id);
- if(!car)return;
+ if(!storageReady||busy||!carDetailsDialog.open)return;
+ const isNew=addingCar;
+ let id=detailsCarId;
+ const car=isNew?null:listedCars().find(item=>item.id===id);
+ if(!isNew&&!car)return;
+ carDetailsError.textContent='';
  let details;
  try{
   details=cleanCarDetails(Object.fromEntries(Object.keys(carDetailLimits).map(name=>[name,name==='type'&&carTypeSelect.value!==customTypeChoice?carTypeSelect.value:getDetailsField(name).value])));
@@ -261,18 +267,30 @@ carDetailsForm.addEventListener('submit',async event=>{
   carDetailsError.textContent=messages[error.message]??'البيانات أطول من الحد المسموح.';
   getDetailsField(error.message)?.focus();return;
  }
- const updated={...car};
- for(const name of Object.keys(carDetailLimits))delete updated[name];
- Object.assign(updated,details);
+ if(isNew&&!details.type){
+  carDetailsError.textContent='اختار ماركة العربية أو اكتبها.';
+  if(carTypeSelect.value===customTypeChoice)getDetailsField('type').focus();else brandOpen.focus();
+  return;
+ }
  busy=true;carDetailsSave.disabled=carDetailsCancel.disabled=true;
  try{
-  if(id===0&&updated.name===defaultCarName&&!Object.keys(details).length){
-   await transact('readwrite',store=>store.delete(0),'cars');cars=cars.filter(item=>item.id!==0);
+  if(isNew){
+   const name=[details.type,details.model].filter(Boolean).join(' ').slice(0,120).trim();
+   const draft={name,...details};
+   id=await transact('readwrite',store=>store.add(draft),'cars');
+   cars.push({...draft,id});
   }else{
-   await transact('readwrite',store=>store.put(updated),'cars');cars=[...cars.filter(item=>item.id!==id),updated].sort((a,b)=>a.id-b.id);
+   const updated={...car};
+   for(const name of Object.keys(carDetailLimits))delete updated[name];
+   Object.assign(updated,details);
+   if(id===0&&updated.name===defaultCarName&&!Object.keys(details).length){
+    await transact('readwrite',store=>store.delete(0),'cars');cars=cars.filter(item=>item.id!==0);
+   }else{
+    await transact('readwrite',store=>store.put(updated),'cars');cars=[...cars.filter(item=>item.id!==id),updated].sort((a,b)=>a.id-b.id);
+   }
   }
   carDetailsDialog.close();renderCars();el('export').disabled=!cars.length&&!allRows.length;
-  el('car-status').textContent='تم حفظ بيانات العربية.';
+  el('car-status').textContent=isNew?'تمت إضافة العربية. اختارها عشان تبدأ تسجل صيانتها.':'تم حفظ بيانات العربية.';
   el('car-list').querySelector('[data-details-id="'+id+'"]')?.focus();
  }catch{carDetailsError.textContent='البيانات ما اتحفظتش. جرّب تاني.'}
  finally{busy=false;carDetailsSave.disabled=carDetailsCancel.disabled=false}
@@ -400,8 +418,6 @@ if((km&&!/^[0-9]{1,9}$/.test(km))||(cost&&!/^[0-9]{1,10}(\.[0-9]{1,2})?$/.test(c
 const row={job,date,carId:activeCar,system:activeSystem==='all'?null:activeSystem,km:km?Number(km):null,cost:cost?Number(cost):null,shop:field('shop').value.trim(),note:field('note').value.trim()};if(editing!==null)row.id=editing;busy=true;el('save').disabled=true;try{await transact('readwrite',s=>s.put(row));await refresh();el('form-dialog').close();el('status').textContent='اتحفظت على الجهاز ده.'}catch{el('form-status').textContent='الحفظ ما تمّش. اتأكد إن المتصفح يسمح بالتخزين.'}finally{busy=false;el('save').disabled=false}});
 el('cancel').addEventListener('click',()=>{if(!busy)el('form-dialog').close()});
 el('export').addEventListener('click',()=>{const a=document.createElement('a');const url=URL.createObjectURL(new Blob([JSON.stringify(backupData(),null,2)],{type:'application/json'}));a.href=url;a.download='car-maintenance-'+localDate()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
-el('car-form').addEventListener('submit',async e=>{e.preventDefault();if(!db||busy)return;const name=el('car-name').value.trim();if(!name){el('car-status').textContent='اكتب اسم العربية.';return}if(listedCars().some(c=>c.name===name)){el('car-status').textContent='الاسم ده موجود بالفعل.';return}
-busy=true;el('car-add').disabled=true;try{const id=await transact('readwrite',s=>s.add({name}),'cars');cars.push({id,name});el('car-form').reset();renderCars();el('export').disabled=false;el('car-status').textContent='تمت إضافة العربية. اختارها عشان تبدأ تسجل صيانتها.'}catch{el('car-status').textContent='العربية ما اتحفظتش.'}finally{busy=false;el('car-add').disabled=false}});
 reset();openDB().then(async x=>{db=x;cars=await transact('readonly',s=>s.getAll(),'cars');if(activeCar&&!cars.some(c=>c.id===activeCar))activeCar=0;await refresh();storageReady=true;renderSystemView();el('status').textContent='';el('save').disabled=false;el('car-add').disabled=false}).catch(()=>{el('status').textContent='التخزين المحلي غير متاح في المتصفح ده.';el('car-status').textContent=el('status').textContent;});
 if('serviceWorker'in navigator){const state=el('offline');const ready=()=>{if(navigator.serviceWorker.controller)state.textContent='جاهز للاستخدام بدون إنترنت'};navigator.serviceWorker.addEventListener('controllerchange',ready);navigator.serviceWorker.register('./sw.js').then(ready).catch(()=>{state.textContent='العمل بدون إنترنت غير متاح هنا'})}else el('offline').textContent='العمل بدون إنترنت غير متاح هنا';
 

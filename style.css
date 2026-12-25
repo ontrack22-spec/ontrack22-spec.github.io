@@ -206,3 +206,7 @@ body:has(.maintenance-dialog[open]){overflow:hidden}
 .vehicle-icon .has-brand-icon{background-color:#f8fbfa;border-radius:12px}
 .vehicle-model{font-size:.83rem;color:#4c6567;line-height:1.35;margin:3px 0 0;overflow-wrap:anywhere;text-align:start}
 .vehicle-model[hidden]{display:none}
+
+.car-add-actions{margin-top:14px}
+.car-add-actions button{width:100%}
+.car-details-name[hidden]{display:none}
