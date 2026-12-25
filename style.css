@@ -304,3 +304,18 @@ button.vehicle-icon:hover{filter:brightness(1.06)}
 .service-suggestion-card small{display:block;color:#3b6076;font-size:.7rem;font-weight:500}
 .service-suggestion-card ul{margin:0;padding-inline-start:16px}
 .service-suggestion-card li{padding:3px 0;font-size:.8rem;overflow-wrap:anywhere}
+
+.cars-catalog-trigger{display:inline;min-height:0;padding:0;border:0;border-radius:4px;background:none;color:inherit;font:inherit;touch-action:manipulation;user-select:none}
+.car-catalog .section-title h1{margin:0;font-size:clamp(1.4rem,6vw,2.1rem)}
+.catalog-search{margin:12px 0 10px;max-width:480px}
+#catalog-status{font-size:.82rem;color:#48645f}
+#catalog-results{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.catalog-brand,.catalog-model{display:flex;align-items:center;gap:10px;width:100%;min-width:0;text-align:start;padding:8px 10px;background:#f5faf7;color:#183e39;border:1px solid #d5e7dd;border-radius:12px;overflow-wrap:anywhere}
+.catalog-brand:hover{background:#e6f3eb}
+.catalog-brand .brand-tile-logo{flex:none;margin:0}
+.catalog-brand strong,.catalog-model strong{flex:1}
+.catalog-brand small,.catalog-badge{font-size:.72rem;font-weight:650;color:#48645f}
+.catalog-model{flex-wrap:wrap}
+.catalog-badge{padding:3px 6px;border-radius:8px;background:#e8eeec}
+.catalog-badge-eg{background:#dcefe4;color:#18513b}
+.catalog-badge-other{background:#fff2da;color:#774f19}

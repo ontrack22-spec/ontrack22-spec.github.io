@@ -83,7 +83,16 @@ function moveDock(animate=true){const a=nav.querySelector('[aria-current="page"]
 if(!animate||reducedMotion.matches||Math.abs(from-goal)<1){dockX=goal;drawDock(goal);return}
 let start;function tick(now){start??=now;const t=Math.min(1,(now-start)/300);dockX=from+(goal-from)*(1-Math.pow(1-t,3));drawDock(dockX);if(t<1)dockFrame=requestAnimationFrame(tick)}dockFrame=requestAnimationFrame(tick)}
 window.addEventListener('resize',()=>moveDock(false));
-function renderView(){const dest=location.hash.slice(1),view=views.includes(dest)?dest:'home';for(const k of views){el('view-'+k).hidden=k!==view;const link=document.querySelector('[data-view="'+k+'"]');if(k===view)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')}moveDock();window.scrollTo(0,0)}
+function renderView(){
+ const dest=location.hash.slice(1),catalog=dest==='catalog',view=catalog?'cars':views.includes(dest)?dest:'home';
+ el('view-catalog').hidden=!catalog;
+ for(const k of views){
+  el('view-'+k).hidden=k!==view||catalog;
+  const link=document.querySelector('[data-view="'+k+'"]');
+  if(k===view)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+ }
+ moveDock();window.scrollTo(0,0);
+}
 window.addEventListener('hashchange',renderView);renderView();
 function localDate(){const n=new Date();return [n.getFullYear(),n.getMonth()+1,n.getDate()].map(x=>String(x).padStart(2,'0')).join('-')}
 function norm(s){return s.trim().replace(/[٠-٩۰-۹]/g,c=>{const n=c.charCodeAt(0);return String(n>=1776?n-1776:n-1632)}).replace(/٫/g,'.')}
