@@ -427,6 +427,7 @@ function routeRow(row,index){
   km.setAttribute('aria-label',kmKnown?'قراءة العداد: '+km.textContent:'قراءة العداد غير مسجّلة');
   const dial=b.querySelector('.station-disc');
   dial.classList.add('station-gauge');
+  dial.style.setProperty('--gauge-fill', (storedSystems(row).length * (268 / 12)) + 'deg');
   dial.append(km);
   const meter=p('span','','station-meter');
   const date=p('time',dateFmt.format(new Date(row.date+'T12:00:00')),'station-date');

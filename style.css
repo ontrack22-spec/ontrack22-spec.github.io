@@ -130,8 +130,11 @@ body:has(.maintenance-dialog[open]){overflow:hidden}
  mask-image:radial-gradient(farthest-side,transparent 74%,#000 75% 98%,transparent 99%),conic-gradient(from 226deg,#000 0deg 268deg,transparent 268deg);
  mask-composite:intersect
 }
-.station-gauge::before{background:conic-gradient(from 226deg,#ffe7a4,#ff8a3b 55deg,#f45332 140deg,#ed4626 225deg,#ff9460 268deg,transparent 268deg)}
-.station-gauge::after{background:repeating-conic-gradient(from 226deg,#231415 0deg 2deg,transparent 2deg 22.3deg);opacity:.87}
+/* Each of the 12 divisions keeps its shape; only linked systems light up. */
+.station-gauge::before{background:
+ conic-gradient(from 226deg,transparent 0deg var(--gauge-fill,0deg),#60656a var(--gauge-fill,0deg) 268deg,transparent 268deg),
+ conic-gradient(from 226deg,#ffe7a4,#ff8a3b 55deg,#f45332 140deg,#ed4626 225deg,#ff9460 268deg,transparent 268deg)}
+.station-gauge::after{background:repeating-conic-gradient(from 226deg,#231415 0deg 2deg,transparent 2deg 22.333333deg);opacity:.87}
 .route-row:not(.route-end) .station-gauge svg{width:28%;height:28%;color:#ffae77;margin-top:2px}
 .station-gauge .station-km{margin-top:2px;color:#fff9ef;background:none;border:none;padding:0 1px;letter-spacing:-.035em;font-size:clamp(8px,2.4vw,11px)}
 @media(max-width:340px){.route-row:not(.route-end) .station-gauge{width:54px}.station-gauge .station-km{font-size:8px}}
