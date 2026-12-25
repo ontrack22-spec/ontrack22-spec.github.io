@@ -596,3 +596,19 @@ function initRestore(){
 }
 const restoreUI=initRestore();
 initDriveBackup();
+
+// Convenience shortcut only. GitHub still authenticates and authorizes all writes.
+const ontrackMoreTitle=el('ontrack-more-title');
+let adminTapCount=0,adminFirstTap=0;
+function resetAdminShortcut(){adminTapCount=0;adminFirstTap=0}
+window.addEventListener('hashchange',resetAdminShortcut);
+document.addEventListener('visibilitychange',resetAdminShortcut);
+ontrackMoreTitle.style.touchAction='manipulation';
+ontrackMoreTitle.addEventListener('click',()=>{
+ if(el('view-more').hidden)return;
+ const now=performance.now();
+ if(!adminTapCount||now-adminFirstTap>4000){adminTapCount=0;adminFirstTap=now}
+ if(++adminTapCount!==5)return;
+ resetAdminShortcut();
+ location.assign('https://github.com/ontrack22-spec/ontrack22-spec.github.io/actions/workflows/ontrack-catalog.yml');
+});
