@@ -248,6 +248,20 @@ button.vehicle-icon:hover{filter:brightness(1.06)}
 .schedule-table.matrix-table tr>*{border-inline-end:1px solid #e0e9e6}
 .schedule-table.matrix-table tr>*:last-child{border-inline-end:0}
 .schedule-table.matrix-table td{text-align:center;min-width:64px}
+.schedule-table.interval-table{table-layout:fixed}
+.schedule-table.interval-table thead th:first-child{width:48%}
+.schedule-table.interval-table thead th:nth-child(2){width:17%}
+.schedule-table.interval-table thead th:nth-child(3){width:35%}
+.schedule-table.interval-table-compare{min-width:480px}
+.schedule-table.interval-table-compare thead th:first-child{width:32%}
+.schedule-table.interval-table-compare thead th:nth-child(2){width:14%}
+.schedule-table.interval-table-compare thead th:nth-child(3){width:25%}
+.schedule-table.interval-table th,.schedule-table.interval-table td{padding:8px clamp(4px,1.6vw,10px);border-inline-end:1px solid #d6e5df}
+.schedule-table.interval-table tr>*:last-child{border-inline-end:0}
+.schedule-table.interval-table th:first-child{white-space:normal;overflow-wrap:anywhere}
+.schedule-table.interval-table tr>*:nth-child(2){text-align:center}
+.schedule-interval-value span{display:block;white-space:nowrap}
+.schedule-table .schedule-interval-first{margin-top:6px}
 .schedule-table small{display:block;color:#4c6567;margin-top:3px}
 .schedule-controls{display:grid;gap:5px;margin:10px 0}
 .schedule-controls select{width:100%;color:#102c34;border:1px solid #acbfba;border-radius:8px;background:white;padding:8px;font:inherit}

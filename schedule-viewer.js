@@ -21,10 +21,10 @@ function scheduleInterval(value,unit){
  const mo=Number.isFinite(value?.months)?fmt.format(value.months)+' شهر':'';
  return [km,mo].filter(Boolean).join(' / ')||'—';
 }
-function scheduleTable(headers,rows,matrix=false,rowActions=[]){
+function scheduleTable(headers,rows,matrix=false,rowActions=[],tableClass=""){
  const wrap=p('div','','schedule-table-wrap');wrap.tabIndex=0;
  wrap.setAttribute('role','region');wrap.setAttribute('aria-label','جدول بنود الصيانة');
- const table=p('table','','schedule-table'+(matrix?' matrix-table':''));
+ const table=p('table','','schedule-table'+(matrix?' matrix-table':'')+(tableClass?' '+tableClass:''));
  const top=p('thead',''),tr=p('tr','');top.append(tr);
  for(const label of headers){const th=p('th',label);th.scope='col';tr.append(th)}
  const body=p('tbody','');
@@ -67,11 +67,19 @@ function displaySchedule(data,ref){
  }
  if(data.trigger==='whichever_first')scheduleBody.append(p('p','لو المسافة والمدة مذكورين، الموعد بأيهما ييجي الأول.','schedule-metadata'));
  const intervalRows=items=>scheduleTable(['البند','الإجراء','الفترة',...(comparison?['مقارنة بسجلك']:[])],items.map(item=>{
-   const next=scheduleInterval(item,unit),first=item.first?scheduleInterval(item.first,unit):null;
-   const when=p('span',next==='—'&&first?'أول مرة: '+first:next);
-   if(first&&next!=='—')when.append(p('small','أول مرة: '+first));
+   const periods=value=>[
+    Number.isFinite(value?.distance)?fmt.format(value.distance)+' '+unit:'',
+    Number.isFinite(value?.months)?fmt.format(value.months)+' شهر':''
+   ].filter(Boolean);
+   const when=p('div','','schedule-interval-value'), next=periods(item), first=periods(item.first);
+   const appendPeriod=(parent,parts)=>parts.forEach((part,i)=>parent.append(p('span',(i&&data.trigger==='whichever_first'?'أو ':'')+part)));
+   if(next.length)appendPeriod(when,next);
+   if(first.length){
+    const initial=p('small','','schedule-interval-first');initial.append(p('span','أول مرة'));appendPeriod(initial,first);when.append(initial);
+   }
+   if(!next.length&&!first.length)when.textContent='—';
    return [scheduleItemLabel(item),scheduleActions[item.action]??'—',when,...(comparison?[Object.hasOwn(scheduleActions,item.action)?compare(item,item.action):'—']:[])];
-  }),false,items.map(item=>item.action));
+  }),false,items.map(item=>item.action),comparison?'interval-table interval-table-compare':'interval-table');
  if(data.format==='checkpoint_matrix'){
   if(!Array.isArray(data.checkpoints)||!data.checkpoints.length||data.checkpoints.length>100)throw Error('format');
   const checkpoints=data.checkpoints.map(x=>scheduleInterval(x,unit));
