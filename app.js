@@ -115,16 +115,29 @@ let detailsCarId=null;
 const getDetailsField=name=>carDetailsForm.elements.namedItem(name);
 const carTypeSelect=el('car-type-select'), carTypeCustom=el('car-type-custom');
 const customTypeChoice='__custom__';
-let carTypeOptions=[];
+let carTypeOptions=[],initialType='',typeTouched=false;
 function parseCarTypes(text){
  if(text.length>50000)return [];
  return [...new Set(text.split(/\r?\n/).map(line=>line.trim()).filter(line=>line&&!line.startsWith('#')&&line.length<=80&&line!==customTypeChoice))].slice(0,300);
 }
+const carTypesCacheKey='ontrack-vehicle-types-v1';
 async function fetchCarTypes(){
+ const url='https://raw.githubusercontent.com/ontrack22-spec/ontrack22-spec.github.io/ontrack-catalog/vehicle-types.txt';
+ try{
+  const res=await fetch(url,{cache:'no-cache',credentials:'omit',signal:AbortSignal.timeout(5000)});
+  if(!res.ok||!res.headers.get('content-type')?.startsWith('text/plain'))throw Error('catalog');
+  const types=parseCarTypes(await res.text());
+  if(!types.length)throw Error('catalog');
+  carTypeOptions=types;
+  try{localStorage.setItem(carTypesCacheKey,types.join('\n'))}catch{}
+  return;
+ }catch{}
+ try{carTypeOptions=parseCarTypes(localStorage.getItem(carTypesCacheKey)||'')}catch{}
+ if(carTypeOptions.length)return;
  try{
   const res=await fetch('./vehicle-types.txt',{cache:'no-cache'});
   if(res.ok&&!res.headers.get('content-type')?.includes('text/html'))carTypeOptions=parseCarTypes(await res.text());
- }catch{/* Manual entry remains available without a loaded catalog. */}
+ }catch{/* Manual entry remains available. */}
 }
 function setCarTypeOptions(saved){
  carTypeSelect.replaceChildren(new Option('اختار نوع السيارة',''),...carTypeOptions.map(type=>new Option(type,type)),new Option('أخرى (اكتب النوع)',customTypeChoice));
@@ -133,16 +146,18 @@ function setCarTypeOptions(saved){
  getDetailsField('type').value=saved??'';
 }
 carTypeSelect.addEventListener('change',()=>{
+ typeTouched=true;
  carTypeCustom.hidden=carTypeSelect.value!==customTypeChoice;
  if(!carTypeCustom.hidden)getDetailsField('type').focus();
 });
-void fetchCarTypes();
+getDetailsField('type').addEventListener('input',()=>{typeTouched=true});
+void fetchCarTypes().then(()=>{if(carDetailsDialog.open&&!typeTouched)setCarTypeOptions(initialType)});
 function openCarDetails(car){
  if(!storageReady||busy)return;
  detailsCarId=car.id;
  el('car-details-name').textContent=car.name;
  for(const name of Object.keys(carDetailLimits))getDetailsField(name).value=car[name]??'';
- setCarTypeOptions(car.type);
+ initialType=car.type??'';typeTouched=false;setCarTypeOptions(initialType);
  carDetailsError.textContent='';
  carDetailsDialog.showModal();
 }
