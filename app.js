@@ -325,8 +325,14 @@ function renderCars(){
  homeModel.dir='auto';
  el('active-car-icon').replaceChildren(vehicleBrandIcon(homeCar.type??''));
 }
+function renderSummary(records){
+ const lastReading=records.find(record=>Number.isFinite(record.km)&&record.km>=0);
+ el('count').textContent=fmt.format(records.length);
+ el('latest-odometer').textContent=lastReading?fmt.format(lastReading.km)+' كم':'غير مسجّلة';
+ el('total').textContent=fmt.format(records.reduce((sum,record)=>sum+(record.cost??0),0))+' ج.م.';
+}
 async function refresh(){allRows=(await transact('readonly',s=>s.getAll())).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);rows=allRows.filter(row=>(row.carId??0)===activeCar);renderCars();
-el('count').textContent=fmt.format(rows.length);el('total').textContent=fmt.format(rows.reduce((a,b)=>a+(b.cost??0),0))+' ج.م.';el('export').disabled=!allRows.length&&!cars.length;renderSystemView();}
+renderSummary(rows);el('export').disabled=!allRows.length&&!cars.length;renderSystemView();}
 function openEntry(row){
  el('form-status').textContent='';
  if(row){edit(row)}else{reset()}
