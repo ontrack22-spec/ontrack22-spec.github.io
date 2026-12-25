@@ -1,6 +1,6 @@
-const cacheName='car-maintenance-cache-v19';
+const cacheName='car-maintenance-cache-v20';
 const scope=new URL(self.registration.scope);
-const urls=['./','./index.html','./privacy.html','./style.css?v=19','./app.js?v=19','./app.webmanifest?v=19','./icon.svg','./icon-192.png','./icon-512.png'].map(p=>new URL(p,scope).href);
+const urls=['./','./index.html','./privacy.html','./style.css?v=20','./app.js?v=20','./app.webmanifest?v=20','./icon.svg','./icon-192.png','./icon-512.png'].map(p=>new URL(p,scope).href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(cacheName);await cache.addAll(urls.map(url=>new Request(url,{cache:'reload'})));await self.skipWaiting()})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const k of await caches.keys()){if(k.startsWith('car-maintenance-cache-')&&k!==cacheName)await caches.delete(k)}await self.clients.claim()})()));
 self.addEventListener('fetch',event=>{const r=event.request;if(r.method!=='GET'||!r.url.startsWith(scope.href))return;if(r.mode==='navigate'){event.respondWith(fetch(r).catch(async()=>await caches.match(new URL(r.url).pathname===new URL('./privacy.html',scope).pathname?new URL('./privacy.html',scope).href:new URL('./index.html',scope).href)||Response.error()));return}if(urls.includes(r.url))event.respondWith(caches.match(r).then(hit=>hit||fetch(r)))});
