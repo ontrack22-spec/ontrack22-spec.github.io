@@ -367,22 +367,31 @@ function openDetails(row){
  }));
  el('record-dialog').showModal();
 }
-function drawRoute(count){
- const intro=52,row=120,end=112;
+function drawRoute(){
  const map=el('route-map');
- const finish=intro+count*row+48;
- let d='M -12 '+(intro+14);
- if(!count)d+=' H 154 Q 180 '+(intro+14)+' 180 '+(intro+37)+' V '+finish;
- for(let i=0;i<count;i++){
-  const y=intro+i*row+14,right=i%2===0;
+ const records=el('records');
+ if(!records.clientWidth)return;
+ const intro=52,end=112;
+ const heights=Array.from(records.children).slice(0,-1).map(station=>station.getBoundingClientRect().height);
+ const body=heights.reduce((total,height)=>total+height,0);
+ const finish=intro+body+48;
+ let y=intro+14,d='M -12 '+y;
+ if(!heights.length)d+=' H 154 Q 180 '+y+' 180 '+(y+23)+' V '+finish;
+ heights.forEach((height,i)=>{
+  const next=y+height,right=i%2===0,firstTurn=y+60,lastTurn=next-60;
   const near=right?258:102,edge=right?327:33,control=right?304:56;
-  d+=' H '+near+' C '+control+' '+y+' '+edge+' '+(y+25)+' '+edge+' '+(y+60)+' C '+edge+' '+(y+95)+' '+control+' '+(y+120)+' '+near+' '+(y+120);
-  if(i===count-1){const turn=right?201:159;d+=' H '+turn+' Q 180 '+(y+120)+' 180 '+(y+142)+' V '+finish}
- }
- map.setAttribute('viewBox','0 0 360 '+(intro+count*row+end));
+  d+=' H '+near+' C '+control+' '+y+' '+edge+' '+(y+25)+' '+edge+' '+firstTurn;
+  if(lastTurn>firstTurn)d+=' V '+lastTurn;
+  d+=' C '+edge+' '+(next-25)+' '+control+' '+next+' '+near+' '+next;
+  if(i===heights.length-1){const turn=right?201:159;d+=' H '+turn+' Q 180 '+next+' 180 '+(next+22)+' V '+finish}
+  y=next;
+ });
+ map.setAttribute('viewBox','0 0 360 '+(intro+body+end));
  el('route-bed').setAttribute('d',d);
  el('route-dash').setAttribute('d',d);
 }
+if(typeof ResizeObserver==='function')new ResizeObserver(drawRoute).observe(el('records'));
+else window.addEventListener('resize',drawRoute);
 const plusIcon='<path d="M12 5v14M5 12h14"/>';
 const toolIcon='<path d="m14.8 6.7 2.5 2.5L21 5.5a5.5 5.5 0 0 1-7.1 7.1L7 19.5a1.8 1.8 0 0 1-2.5-2.5l6.9-6.9a5.5 5.5 0 0 1 7.1-7.1z"/>';
 function routeRow(row,index){
@@ -403,16 +412,20 @@ function routeRow(row,index){
  }
  const caption=p('span','','station-caption');
  const lines=isAdd?[]:jobLines(row.job);
- caption.append(p('strong',isAdd?'إضافة صيانة جديدة':lines[0]||'صيانة'));
- if(lines.length>1){caption.append(p('small',fmt.format(lines.length)+' بنود'));}
+ if(isAdd){caption.append(p('strong','إضافة صيانة جديدة'))}
+ else{
+  const jobs=p('span','','station-jobs');
+  for(const line of lines.length?lines:['صيانة'])jobs.append(p('span',line,'station-job'));
+  caption.append(jobs);
+ }
  if(!isAdd){caption.append(p('small',dateFmt.format(new Date(row.date+'T12:00:00'))));const label=systemLabel(storedSystem(row));if(label)caption.append(p('span',label,'station-category'))}
  b.append(caption);b.disabled=isAdd&&!storageReady;li.append(b);
  return li;
 }
 function renderRecords(shown){
  const timeline=[...shown].reverse();
- drawRoute(timeline.length);
  el('records').replaceChildren(...timeline.map(routeRow),routeRow(null,timeline.length));
+ drawRoute();
 }
 selectSystem('all');
 el('record-close').addEventListener('click',()=>el('record-dialog').close());
