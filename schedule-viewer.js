@@ -46,7 +46,7 @@ function scheduleItemLabel(item){
  if(item.condition)label.append(p('small',String(item.condition)));
  return label;
 }
-function displaySchedule(data){
+function displaySchedule(data,ref){
  const unit=data.distance_unit==='mi'?'ميل':'كم';
  if(!Array.isArray(data.items))throw Error('format');
  const warning=data.scope.market!=='EG'
@@ -54,6 +54,12 @@ function displaySchedule(data){
   :'اتأكد إن كود العربية والجيل والموتور والفتيس مطابقين للمصدر قبل ما تعتمد على الجدول.';
  const meta=[scheduleMarket(data.scope.market),data.scope.variant,data.scope.year?String(data.scope.year):null,data.scope.engine,data.scope.transmission].filter(Boolean).join(' · ');
  scheduleBody.replaceChildren(p('p',meta,'schedule-scope'),p('p',warning,'schedule-caution'));
+ const comparison=typeof scheduleComparison==='function'?scheduleComparison(ref,data):null;
+ const comparisons=new Map(comparison?scheduleEntries(data).map(entry=>[JSON.stringify([entry.key,entry.action]),entry]):[]);
+ const compare=(item,action)=>{const entry=comparisons.get(JSON.stringify([matchItemKey(item),action]));return entry?comparisonCell(ref.path,entry,comparison.context,comparison.origin):'—'};
+ if(comparison)scheduleBody.append(p('p','المقارنة بتستخدم البنود اللي ربطتها بنفسك وآخر عداد مسجّل. الوصول لموعد في الجدول مش دليل إن البند ما اتعملش.','schedule-metadata'));
+ else if(data.scope.market==='EG')scheduleBody.append(p('p','عشان تظهر المقارنة هنا، اختار الجدول المطابق في «اربط ببند من جدول الصيانة» داخل سجل الصيانة.','schedule-metadata'));
+
  const source=new URL(data.source?.url);
  if(source.protocol==='https:'){
   const link=p('a','المصدر: '+String(data.source?.publisher??'الجدول الأصلي'),'schedule-source');
@@ -71,7 +77,7 @@ function displaySchedule(data){
   const renderPoint=()=>{
    const point=Number(select.value);
    const pointRows=data.items.map(item=>[item,getAction(item,point)]).filter(([,a])=>a);
-   detail.replaceChildren(pointRows.length?scheduleTable(['البند','الإجراء'],pointRows.map(([item,a])=>[scheduleItemLabel(item),scheduleActions[a]]),false,pointRows.map(([,a])=>a)):p('p','مفيش بنود واضحة مسجّلة للفترة دي.'));
+   detail.replaceChildren(pointRows.length?scheduleTable(['البند','الإجراء',...(comparison?['مقارنة بسجلك']:[])],pointRows.map(([item,a])=>[scheduleItemLabel(item),scheduleActions[a],...(comparison?[compare(item,a)]:[])]),false,pointRows.map(([,a])=>a)):p('p','مفيش بنود واضحة مسجّلة للفترة دي.'));
   };
   select.addEventListener('change',renderPoint);renderPoint();
   const all=p('details','','schedule-detail-toggle'), summary=p('summary','عرض الجدول الكامل (اسحب يمين وشمال)');
@@ -79,10 +85,10 @@ function displaySchedule(data){
   scheduleBody.append(controls,detail,all);
  }else if(data.format==='interval_excerpt'){
   scheduleBody.append(p('p','البنود المتحقّق منها من الجدول، مش كل بنوده.','schedule-metadata'));
-  scheduleBody.append(scheduleTable(['البند','الإجراء','الفترة'],data.items.map(item=>{
+  scheduleBody.append(scheduleTable(['البند','الإجراء','الفترة',...(comparison?['مقارنة بسجلك']:[])],data.items.map(item=>{
    const when=p('span',scheduleInterval(item,unit));
    if(item.first)when.append(p('small','أول مرة: '+scheduleInterval(item.first,unit)));
-   return [scheduleItemLabel(item),scheduleActions[item.action]??'—',when];
+   return [scheduleItemLabel(item),scheduleActions[item.action]??'—',when,...(comparison?[Object.hasOwn(scheduleActions,item.action)?compare(item,item.action):'—']:[])];
   }),false,data.items.map(item=>item.action)));
  }else throw Error('format');
  if(Array.isArray(data.notes_ar)&&data.notes_ar.length){
@@ -99,7 +105,7 @@ async function chooseSchedule(ref,choice){
   const data=await readScheduleJson(ref.path);
   if(ticket!==scheduleRequest||!scheduleDialog.open)return;
   if(data.schema_version!==1||data.make!==ref.make||data.model!==ref.model||data.scope?.market!==ref.market||data.scope?.variant!==ref.variant)throw Error('scope');
-  displaySchedule(data);scheduleStatus.textContent='';
+  displaySchedule(data,ref);scheduleStatus.textContent='';
  }catch{
   if(ticket!==scheduleRequest||!scheduleDialog.open)return;
   scheduleBody.replaceChildren();scheduleStatus.textContent='الجدول ما اتحمّلش. جرّب تاني لما تكون متصل بالإنترنت.';
