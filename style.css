@@ -187,3 +187,12 @@ body:has(.maintenance-dialog[open]){overflow:hidden}
 .brand-picker-bottom{padding:0 12px 14px;display:flex;gap:8px;flex-wrap:wrap}
 .brand-picker-empty{text-align:center;padding:8px 12px 14px;color:#3b5f55}
 
+
+.car-model-year{display:grid;grid-template-columns:minmax(0,2fr) minmax(75px,1fr);gap:10px;align-items:start}
+.car-model-year input,.car-model-year .brand-picker-trigger{height:44px;min-height:44px}
+.car-model-year .brand-picker-trigger{min-width:0;padding-inline:9px}
+#model-current{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#model-picker-open svg{flex:none}
+#car-model-custom[hidden]{display:none}
+.model-picker-brand{margin:0 0 8px;color:#21564f;font-size:.92rem;font-weight:700}
+.model-picker-grid{grid-auto-columns:clamp(90px,26vw,125px)}

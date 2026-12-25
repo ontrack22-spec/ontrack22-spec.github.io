@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102c34"><title>Ontrack | سجل صيانة السيارة</title><link rel="manifest" href="./app.webmanifest?v=20"><link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./style.css?v=30"><script defer src="./brand-logos.js?v=29"></script><script defer src="./app.js?v=29"></script></head><body>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102c34"><title>Ontrack | سجل صيانة السيارة</title><link rel="manifest" href="./app.webmanifest?v=20"><link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./style.css?v=31"><script defer src="./brand-logos.js?v=29"></script><script defer src="./car-models.js?v=31"></script><script defer src="./app.js?v=31"></script></head><body>
 <main><div id="view-home"><header class="home-hero"><h1>سجل صيانة السيارة</h1><p>كل صيانة وتكلفتها في مكان واحد</p></header>
 <section class="vehicle-systems" aria-label="أنظمة العربية">
 <div class="vehicle-heading"><span class="vehicle-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 10 1.5-4a2 2 0 0 1 1.9-1.3h9.2A2 2 0 0 1 18.5 6l1.5 4M5 17v2m14-2v2M3 12a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM7 13.5h.01m10 0h.01"/></svg></span><div><p class="vehicle-kicker">العربية الحالية</p><h2 id="active-car">العربية الأولى</h2></div></div>
@@ -31,7 +31,11 @@
 <button type="button" id="brand-picker-open" class="brand-picker-trigger light" aria-haspopup="dialog" aria-labelledby="brand-field-label brand-current"><span id="brand-current">اختار ماركة السيارة</span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
 <select id="car-type-select" hidden aria-hidden="true" tabindex="-1"><option value="">اختار ماركة السيارة</option><option value="__custom__">أخرى (اكتب الماركة)</option></select></div>
 <label id="car-type-custom" hidden>اكتب ماركة السيارة <input name="type" maxlength="80" placeholder="مثلاً: ميتسوبيشي"></label>
-<label>سنة الموديل <input name="modelYear" type="text" inputmode="numeric" maxlength="4" placeholder="٢٠١٣" dir="auto"></label>
+<div class="car-model-year">
+<div class="brand-field"><span id="model-field-label">الموديل</span>
+<button type="button" id="model-picker-open" class="brand-picker-trigger light" aria-haspopup="dialog" aria-labelledby="model-field-label model-current"><span id="model-current">اختار الموديل</span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+<label>السنة <input name="modelYear" type="text" inputmode="numeric" maxlength="4" placeholder="٢٠١٣" dir="auto"></label></div>
+<label id="car-model-custom" hidden>اكتب الموديل <input name="model" maxlength="100" placeholder="مثلاً: لانسر" dir="auto"></label>
 <label>رقم اللوحة <input name="plate" maxlength="30" placeholder="الحروف والأرقام" dir="auto" spellcheck="false"></label>
 <label>رقم هاتف صاحب السيارة <input name="ownerPhone" type="tel" maxlength="30" dir="ltr"></label>
 </div>
@@ -48,6 +52,18 @@
 <div id="brand-picker-grid" class="brand-picker-grid" role="region" tabindex="0" aria-label="ماركات السيارات" aria-describedby="brand-slider-hint"></div>
 <p id="brand-picker-empty" class="brand-picker-empty" hidden role="status">مفيش ماركات مطابقة للبحث.</p>
 <div class="brand-picker-bottom"><button id="brand-picker-custom" class="light" type="button">أخرى (اكتب الماركة)</button><button id="brand-picker-clear" class="light" type="button">بدون تحديد</button></div>
+</dialog>
+<dialog id="model-picker-dialog" class="maintenance-dialog brand-picker-dialog" aria-labelledby="model-picker-title">
+<div class="brand-picker-top">
+<div class="brand-picker-heading"><h2 id="model-picker-title">اختار الموديل</h2><button id="model-picker-close" class="light close-dialog" type="button" aria-label="إغلاق اختيار الموديل" autofocus>×</button></div>
+<p id="model-picker-brand" class="model-picker-brand"></p>
+<label for="model-picker-search" class="brand-search-label">ابحث في الموديلات</label>
+<input id="model-picker-search" type="search" placeholder="مثلاً: لانسر أو Lancer" autocomplete="off">
+</div>
+<p class="brand-slider-hint" id="model-slider-hint">اسحب يمين أو شمال عشان تشوف باقي الموديلات.</p>
+<div id="model-picker-grid" class="brand-picker-grid model-picker-grid" role="region" tabindex="0" aria-label="موديلات الماركة" aria-describedby="model-slider-hint"></div>
+<p id="model-picker-empty" class="brand-picker-empty" hidden role="status"></p>
+<div class="brand-picker-bottom"><button id="model-picker-custom" class="light" type="button">أخرى (اكتب الموديل)</button><button id="model-picker-clear" class="light" type="button">بدون تحديد</button></div>
 </dialog>
 <section id="view-more" class="panel tab-panel" hidden><div class="eyebrow page-kicker">دفتر العربية</div><h1>المزيد</h1><p>نزّل نسخة JSON من سجلات الصيانة والسيارات الموجودة على الجهاز ده.</p><button id="export" class="light export-all" type="button" disabled>تنزيل نسخة JSON</button><section class="drive-card restore-card" aria-labelledby="restore-title">
 <h2 id="restore-title">استعادة البيانات</h2>
