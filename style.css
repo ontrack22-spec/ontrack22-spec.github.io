@@ -241,9 +241,13 @@ button.vehicle-icon:hover{filter:brightness(1.06)}
 .schedule-table th,.schedule-table td{padding:8px 9px;border-block-end:1px solid #e0e9e6;vertical-align:top}
 .schedule-table th{text-align:start;background:#edf5f1;white-space:nowrap}
 .schedule-table thead th{position:sticky;top:0;z-index:1}
+.schedule-table-wrap:has(>.matrix-table){max-height:none;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-color:#83afa1 #edf5f1}
+.schedule-table.matrix-table{width:max-content;min-width:100%}
+.schedule-table.matrix-table thead th{position:static}
+.schedule-table.matrix-table th:first-child{width:clamp(10rem,48vw,14rem);max-width:clamp(10rem,48vw,14rem);white-space:normal;overflow-wrap:anywhere}
+.schedule-table.matrix-table tr>*{border-inline-end:1px solid #e0e9e6}
+.schedule-table.matrix-table tr>*:last-child{border-inline-end:0}
 .schedule-table.matrix-table td{text-align:center;min-width:64px}
-.schedule-table.matrix-table th:first-child{position:sticky;inset-inline-start:0}
-.schedule-table.matrix-table thead th:first-child{z-index:2}
 .schedule-table small{display:block;color:#4c6567;margin-top:3px}
 .schedule-controls{display:grid;gap:5px;margin:10px 0}
 .schedule-controls select{width:100%;color:#102c34;border:1px solid #acbfba;border-radius:8px;background:white;padding:8px;font:inherit}
