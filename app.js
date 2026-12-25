@@ -25,8 +25,16 @@ const storedSystems=row=>[...new Set((Array.isArray(row.systems)?row.systems:[ro
 const systemsText=row=>storedSystems(row).map(systemLabel).join('، ');
 function renderSystemView(){
  const label=systemLabel(activeSystem);
- const shown=activeSystem==='all'?rows:rows.filter(row=>storedSystems(row).includes(activeSystem));
- for(const b of el('system-strip').children)b.setAttribute('aria-pressed',String(b.dataset.system===activeSystem));
+ const buckets=new Map(systems.map(([id])=>[id,[]]));
+ buckets.set('all',rows);
+ for(const row of rows)for(const id of storedSystems(row))buckets.get(id).push(row);
+ for(const b of el('system-strip').children){
+  const id=b.dataset.system,count=fmt.format(buckets.get(id).length);
+  b.setAttribute('aria-pressed',String(id===activeSystem));
+  b.setAttribute('aria-label',systemLabel(id)+'، عدد الصيانات: '+count);
+  b.querySelector('.system-count').textContent=count;
+ }
+ const shown=buckets.get(activeSystem);
  el('records-title').textContent=activeSystem==='all'?'سجل الأعطال والصيانة':'سجل '+label;
  el('empty').textContent=activeSystem==='all'?'لسه مفيش أعطال أو صيانة مسجّلة.':'لسه مفيش سجلات للنظام ده.';
  el('empty').hidden=shown.length>0;
@@ -52,7 +60,11 @@ function setEntrySystems(ids){
  el('entry-system-strip').scrollLeft=0;
 }
 for(const [id,label,icon] of systems){
- el('system-strip').append(systemButton(id,label,icon,()=>selectSystem(id)));
+ const tab=systemButton(id,label,icon,()=>selectSystem(id));
+ const count=p('span',fmt.format(0),'system-count');
+ count.setAttribute('aria-hidden','true');
+ tab.append(count);
+ el('system-strip').append(tab);
  if(validSystem(id)){
   const b=systemButton(id,label,icon,()=>{
    if(entrySystems.has(id))entrySystems.delete(id);else entrySystems.add(id);

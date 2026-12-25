@@ -275,3 +275,8 @@ button.vehicle-icon:hover{filter:brightness(1.06)}
 .route-purchase :empty{display:none}
 #odometer-start-help{color:#48645f;font-size:.86rem;margin-bottom:13px}
 #odometer-start-error:not(:empty){margin-top:7px;color:#8b2831;font-size:.86rem}
+
+/* Count the selected car's maintenance records on each home filter. */
+#system-strip .system-tab{position:relative}
+.system-count{position:absolute;inset-block-start:4px;inset-inline-end:4px;z-index:1;min-width:18px;height:18px;padding-inline:4px;border-radius:999px;display:grid;place-items:center;background:#dcefe5;color:#174d41;font-size:.67rem;font-weight:800;line-height:1;box-shadow:0 0 0 1px #f4f8f6;white-space:nowrap}
+.system-tab[aria-pressed=true] .system-count{background:#fff;color:#185c50;box-shadow:0 0 0 1px #185c50}
