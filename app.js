@@ -18,30 +18,49 @@ const systems=[
  ['ac','التكييف','<path d="M12 3v18M4 7l16 10M4 17 20 7M9 5l3 2 3-2M9 19l3-2 3 2M4 10l3-1V6m10 12v-3l3-1M4 14l3 1v3m10-12v3l3 1"/>'],
  ['other','أخرى','<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>']
 ];
-let activeSystem='all',storageReady=false;
+let activeSystem='all',storageReady=false,entrySystems=new Set();
 const systemLabel=id=>systems.find(s=>s[0]===id)?.[1];
-const storedSystem=row=>systemLabel(row.system)&&row.system!=='all'?row.system:null;
+const validSystem=id=>typeof id==='string'&&id!=='all'&&!!systemLabel(id);
+const storedSystems=row=>[...new Set((Array.isArray(row.systems)?row.systems:[row.system]).filter(validSystem))];
+const systemsText=row=>storedSystems(row).map(systemLabel).join('، ');
 function renderSystemView(){
  const label=systemLabel(activeSystem);
- const shown=activeSystem==='all'?rows:rows.filter(row=>storedSystem(row)===activeSystem);
+ const shown=activeSystem==='all'?rows:rows.filter(row=>storedSystems(row).includes(activeSystem));
  for(const b of el('system-strip').children)b.setAttribute('aria-pressed',String(b.dataset.system===activeSystem));
- el('system-context').textContent=activeSystem==='all'?'اختار نظام من فوق لتصنيف السجل، أو احفظه بدون تصنيف.':'هيتسجّل تحت: '+label;
  el('records-title').textContent=activeSystem==='all'?'سجل الأعطال والصيانة':'سجل '+label;
  el('empty').textContent=activeSystem==='all'?'لسه مفيش أعطال أو صيانة مسجّلة.':'لسه مفيش سجلات للنظام ده.';
  el('empty').hidden=shown.length>0;
  renderRecords(shown);
 }
-function selectSystem(id,reveal=false){
+function selectSystem(id){
  activeSystem=systemLabel(id)?id:'all';
  renderSystemView();
- if(reveal)el('system-strip').querySelector('[aria-pressed="true"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
-for(const [id,label,icon] of systems){
- const b=button('', 'system-tab',()=>selectSystem(id));
+function systemButton(id,label,icon,action){
+ const b=button('', 'system-tab',action);
  b.dataset.system=id;
  b.innerHTML='<span class="system-icon"><svg viewBox="0 0 24 24" aria-hidden="true">'+icon+'</svg></span>';
  b.append(p('span',label,'system-name'));
- el('system-strip').append(b);
+ return b;
+}
+function reflectEntrySystems(){
+ for(const b of el('entry-system-strip').children)b.setAttribute('aria-pressed',String(entrySystems.has(b.dataset.system)));
+}
+function setEntrySystems(ids){
+ entrySystems=new Set(ids);
+ reflectEntrySystems();
+ el('entry-system-strip').scrollLeft=0;
+}
+for(const [id,label,icon] of systems){
+ el('system-strip').append(systemButton(id,label,icon,()=>selectSystem(id)));
+ if(validSystem(id)){
+  const b=systemButton(id,label,icon,()=>{
+   if(entrySystems.has(id))entrySystems.delete(id);else entrySystems.add(id);
+   reflectEntrySystems();
+  });
+  b.setAttribute('aria-pressed','false');
+  el('entry-system-strip').append(b);
+ }
 }
 const views=['home','cars','more'];
 const nav=document.querySelector('.bottom-nav'),dockPath=el('dock-path');
@@ -58,8 +77,8 @@ function localDate(){const n=new Date();return [n.getFullYear(),n.getMonth()+1,n
 function norm(s){return s.trim().replace(/[٠-٩۰-۹]/g,c=>{const n=c.charCodeAt(0);return String(n>=1776?n-1776:n-1632)}).replace(/٫/g,'.')}
 function openDB(){return new Promise((ok,no)=>{const r=indexedDB.open('car-maintenance-local-v1',2);r.onupgradeneeded=()=>{const s=r.result.objectStoreNames;if(!s.contains('maintenance'))r.result.createObjectStore('maintenance',{keyPath:'id',autoIncrement:true});if(!s.contains('cars'))r.result.createObjectStore('cars',{keyPath:'id',autoIncrement:true});};r.onsuccess=()=>{const conn=r.result;conn.onversionchange=()=>conn.close();ok(conn);};r.onerror=()=>no(r.error);r.onblocked=()=>no(new Error('blocked'));})}
 function transact(mode,fn,store='maintenance'){return new Promise((ok,no)=>{const t=db.transaction(store,mode),r=fn(t.objectStore(store));t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error||r.error);t.onabort=()=>no(t.error||r.error);})}
-function reset(){editing=null;form.reset();field('date').value=localDate();el('form-title').textContent='سجّل عطل أو صيانة';el('save').textContent='حفظ الصيانة';el('cancel').hidden=true}
-function edit(row){selectSystem(storedSystem(row)||'all',true);editing=row.id;for(const k of ['job','date','km','cost','shop','note'])field(k).value=row[k]??'';el('form-title').textContent='تعديل السجل';el('save').textContent='حفظ التعديل';el('cancel').hidden=false;}
+function reset(){editing=null;form.reset();setEntrySystems([]);field('date').value=localDate();el('form-title').textContent='سجّل عطل أو صيانة';el('save').textContent='حفظ الصيانة';el('cancel').hidden=true}
+function edit(row){setEntrySystems(storedSystems(row));editing=row.id;for(const k of ['job','date','km','cost','shop','note'])field(k).value=row[k]??'';el('form-title').textContent='تعديل السجل';el('save').textContent='حفظ التعديل';el('cancel').hidden=false;}
 function button(txt,css,act){const b=document.createElement('button');b.type='button';b.className=css;b.textContent=txt;b.addEventListener('click',act);return b}
 function p(tag,txt,css){const n=document.createElement(tag);n.textContent=txt;if(css)n.className=css;return n}
 const defaultCarName='العربية الأولى';
@@ -336,11 +355,11 @@ async function refresh(){allRows=(await transact('readonly',s=>s.getAll())).sort
 renderSummary(rows);el('export').disabled=!allRows.length&&!cars.length;renderSystemView();}
 function openEntry(row){
  el('form-status').textContent='';
- if(row){edit(row)}else{reset()}
+ if(row){edit(row)}else{reset();setEntrySystems(validSystem(activeSystem)?[activeSystem]:[])}
  el('cancel').hidden=false;
  el('cancel').textContent=row?'إلغاء التعديل':'إلغاء';
  el('form-dialog').showModal();
- field('job').focus();
+ el('entry-system-strip').firstElementChild?.focus({preventScroll:true});
 }
 function jobLines(job){return String(job??'').split(/\r\n?|\n/).map(line=>line.trim()).filter(Boolean)}
 function openDetails(row){
@@ -350,7 +369,7 @@ function openDetails(row){
  jobs.hidden=lines.length<2;
  jobs.replaceChildren(...(jobs.hidden?[]:lines.map(line=>p('li',line))));
  const values=[
-  ['النظام',systemLabel(storedSystem(row))||'بدون تصنيف'],
+  ['الأنظمة',systemsText(row)||'بدون تصنيف'],
   ['التاريخ',dateFmt.format(new Date(row.date+'T12:00:00'))],
   ['قراءة العداد',row.km==null?'غير مسجّلة':fmt.format(row.km)+' كم'],
   ['التكلفة',row.cost==null?'غير مسجّلة':fmt.format(row.cost)+' ج.م.'],
@@ -424,7 +443,7 @@ function routeRow(row,index){
   for(const line of lines.length?lines:['صيانة'])jobs.append(p('span',line,'station-job'));
   caption.append(jobs);
  }
- if(!isAdd){const label=systemLabel(storedSystem(row));if(label)caption.append(p('span',label,'station-category'))}
+ if(!isAdd){const label=systemsText(row);if(label)caption.append(p('span',label,'station-category'))}
  b.append(caption);b.disabled=isAdd&&!storageReady;li.append(b);
  return li;
 }
@@ -441,7 +460,8 @@ el('form-dialog').addEventListener('close',()=>{reset();el('form-status').textCo
 form.addEventListener('submit',async e=>{e.preventDefault();if(busy||!db)return;const job=field('job').value.trim(),km=norm(field('km').value),cost=norm(field('cost').value),date=field('date').value;
 if(!job){el('form-status').textContent='اكتب نوع الصيانة.';return}
 if((km&&!/^[0-9]{1,9}$/.test(km))||(cost&&!/^[0-9]{1,10}(\.[0-9]{1,2})?$/.test(cost))){el('form-status').textContent='العداد رقم صحيح والتكلفة رقم بالجنيه، بدون فواصل آلاف.';return}
-const row={job,date,carId:activeCar,system:activeSystem==='all'?null:activeSystem,km:km?Number(km):null,cost:cost?Number(cost):null,shop:field('shop').value.trim(),note:field('note').value.trim()};if(editing!==null)row.id=editing;busy=true;el('save').disabled=true;try{await transact('readwrite',s=>s.put(row));await refresh();el('form-dialog').close();el('status').textContent='اتحفظت على الجهاز ده.'}catch{el('form-status').textContent='الحفظ ما تمّش. اتأكد إن المتصفح يسمح بالتخزين.'}finally{busy=false;el('save').disabled=false}});
+const selectedSystems=[...entrySystems];
+const row={job,date,carId:activeCar,systems:selectedSystems,system:selectedSystems[0]??null,km:km?Number(km):null,cost:cost?Number(cost):null,shop:field('shop').value.trim(),note:field('note').value.trim()};if(editing!==null)row.id=editing;busy=true;el('save').disabled=true;try{await transact('readwrite',s=>s.put(row));await refresh();el('form-dialog').close();el('status').textContent='اتحفظت على الجهاز ده.'}catch{el('form-status').textContent='الحفظ ما تمّش. اتأكد إن المتصفح يسمح بالتخزين.'}finally{busy=false;el('save').disabled=false}});
 el('cancel').addEventListener('click',()=>{if(!busy)el('form-dialog').close()});
 el('export').addEventListener('click',()=>{const a=document.createElement('a');const url=URL.createObjectURL(new Blob([JSON.stringify(backupData(),null,2)],{type:'application/json'}));a.href=url;a.download='car-maintenance-'+localDate()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 reset();openDB().then(async x=>{db=x;cars=await transact('readonly',s=>s.getAll(),'cars');if(activeCar&&!cars.some(c=>c.id===activeCar))activeCar=0;await refresh();storageReady=true;renderSystemView();el('status').textContent='';el('save').disabled=false;el('car-add').disabled=false}).catch(()=>{el('status').textContent='التخزين المحلي غير متاح في المتصفح ده.';el('car-status').textContent=el('status').textContent;});
@@ -664,8 +684,10 @@ function validateRestore(data){
   if(!Number.isFinite(+parsed)||parsed.toISOString().slice(0,10)!==date)bad();
   const job=text(row.job,5*1024*1024);
   if(!job.trim())bad();
-  if(row.system!=null&&!systems.some(([id])=>id!=='all'&&id===row.system))bad();
-  ids.add(row.id);importedRecords.push({id:row.id,carId,date,job,km:number(row.km),cost:number(row.cost),shop:text(row.shop,1000,true),note:text(row.note,2000,true),system:row.system??null});
+  if(row.system!=null&&!validSystem(row.system))bad();
+  if(row.systems!==undefined&&(!Array.isArray(row.systems)||row.systems.length>systems.length-1||!row.systems.every(validSystem)))bad();
+  const selected=storedSystems(row);
+  ids.add(row.id);importedRecords.push({id:row.id,carId,date,job,km:number(row.km),cost:number(row.cost),shop:text(row.shop,1000,true),note:text(row.note,2000,true),systems:selected,system:selected[0]??null});
  }
  return {cars:importedCars,records:importedRecords};
 }

@@ -59,7 +59,13 @@ header .install-help{margin:12px 0 0;max-width:58ch;font-size:.88rem;color:#ecfa
 .system-tab[aria-pressed=true] .system-icon{background:#fff;color:#185c50}
 .system-tab:focus-visible{outline-offset:1px}
 .system-name{font-size:.76rem;line-height:1.2;text-align:center}
-.system-context{margin:-7px 0 13px;color:#48645f;font-size:.85rem}
+.entry-systems{min-inline-size:0;margin:0 0 14px;padding:0;border:0}
+.entry-systems legend{margin:0;padding:0;font-size:.94rem;font-weight:700}
+.entry-systems p{font-size:.78rem;color:#48645f;margin:3px 0 5px}
+.entry-systems .system-strip{width:100%;scroll-padding-inline:3px}
+.entry-systems .system-tab{position:relative;min-width:78px}
+.entry-systems .system-tab[aria-pressed=true]::after{content:"✓";position:absolute;inset-inline-end:4px;top:3px;font-size:.7rem;line-height:1}
+.station-category{max-width:100%;overflow-wrap:anywhere}
 .record-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .system-chip{font-size:.72rem;font-weight:700;color:#185c50;background:#e6f3ec;padding:2px 8px;border-radius:999px}
 
