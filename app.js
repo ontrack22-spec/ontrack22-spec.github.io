@@ -84,12 +84,73 @@ el('car-rename-form').addEventListener('submit',async event=>{
  const updated={...car,id,name};
  busy=true;renameSave.disabled=renameCancel.disabled=true;
  try{
-  await transact('readwrite',store=>store.put(updated),'cars');
-  cars=car?cars.map(item=>item.id===id?updated:item):[updated,...cars];
-  carRename.close();renderCars();el('export').disabled=false;el('car-status').textContent='تم تعديل اسم العربية.';
+  if(id===0&&name===defaultCarName&&!Object.keys(cleanCarDetails(updated)).length){
+   await transact('readwrite',store=>store.delete(0),'cars');cars=cars.filter(item=>item.id!==0);
+  }else{
+   await transact('readwrite',store=>store.put(updated),'cars');
+   cars=car?cars.map(item=>item.id===id?updated:item):[updated,...cars];
+  }
+  carRename.close();renderCars();el('export').disabled=!cars.length&&!allRows.length;el('car-status').textContent='تم تعديل اسم العربية.';
   el('car-list').querySelector('[data-car-id="'+id+'"]')?.focus();
  }catch{renameError.textContent='الاسم ما اتحفظش. جرّب تاني.'}
  finally{busy=false;renameSave.disabled=renameCancel.disabled=false}
+});
+const carDetailLimits={type:80,modelYear:4,plate:30,ownerPhone:30};
+function cleanCarDetails(input){
+ const details={};
+ for(const [field,limit] of Object.entries(carDetailLimits)){
+  if(input[field]==null)continue;
+  if(typeof input[field]!=='string')throw Error(field);
+  const value=(field==='modelYear'?norm(input[field]):input[field].trim());
+  if(!value)continue;
+  if(value.length>limit||(field==='modelYear'&&!/^[1-9][0-9]{3}$/.test(value)))throw Error(field);
+  if(field==='ownerPhone'&&(!/^\+?[0-9٠-٩۰-۹ ()-]+$/.test(value)||!/[0-9٠-٩۰-۹]/.test(value)))throw Error(field);
+  details[field]=value;
+ }
+ return details;
+}
+const carDetailsDialog=el('car-details-dialog'),carDetailsForm=el('car-details-form');
+const carDetailsSave=el('car-details-save'),carDetailsCancel=el('car-details-cancel'),carDetailsError=el('car-details-error');
+let detailsCarId=null;
+const getDetailsField=name=>carDetailsForm.elements.namedItem(name);
+function openCarDetails(car){
+ if(!storageReady||busy)return;
+ detailsCarId=car.id;
+ el('car-details-name').textContent=car.name;
+ for(const name of Object.keys(carDetailLimits))getDetailsField(name).value=car[name]??'';
+ carDetailsError.textContent='';
+ carDetailsDialog.showModal();
+}
+carDetailsCancel.onclick=()=>{if(!carDetailsSave.disabled)carDetailsDialog.close()};
+carDetailsDialog.addEventListener('cancel',event=>{if(carDetailsSave.disabled)event.preventDefault()});
+carDetailsForm.addEventListener('submit',async event=>{
+ event.preventDefault();
+ if(!storageReady||busy||detailsCarId===null)return;
+ const id=detailsCarId,car=listedCars().find(item=>item.id===id);
+ if(!car)return;
+ let details;
+ try{
+  details=cleanCarDetails(Object.fromEntries(Object.keys(carDetailLimits).map(name=>[name,getDetailsField(name).value])));
+ }catch(error){
+  const messages={modelYear:'اكتب سنة الموديل من أربع أرقام، مثل ٢٠١٣.',ownerPhone:'اكتب رقم موبايل صحيح بالأرقام.'};
+  carDetailsError.textContent=messages[error.message]??'البيانات أطول من الحد المسموح.';
+  getDetailsField(error.message)?.focus();return;
+ }
+ const updated={...car};
+ for(const name of Object.keys(carDetailLimits))delete updated[name];
+ Object.assign(updated,details);
+ busy=true;carDetailsSave.disabled=carDetailsCancel.disabled=true;
+ try{
+  if(id===0&&updated.name===defaultCarName&&!Object.keys(details).length){
+   await transact('readwrite',store=>store.delete(0),'cars');cars=cars.filter(item=>item.id!==0);
+  }else{
+   await transact('readwrite',store=>store.put(updated),'cars');cars=[...cars.filter(item=>item.id!==id),updated].sort((a,b)=>a.id-b.id);
+  }
+  carDetailsDialog.close();renderCars();el('export').disabled=!cars.length&&!allRows.length;
+  el('car-status').textContent='تم حفظ بيانات العربية.';
+  el('car-list').querySelector('[data-details-id="'+id+'"]')?.focus();
+ }catch{carDetailsError.textContent='البيانات ما اتحفظتش. جرّب تاني.'}
+ finally{busy=false;carDetailsSave.disabled=carDetailsCancel.disabled=false}
 });
 function renderCars(){
  const list=listedCars();
@@ -103,7 +164,10 @@ function renderCars(){
    activeCar=car.id;try{localStorage.setItem('car-maintenance-active-v2',String(activeCar))}catch{}
    activeSystem='all';reset();el('status').textContent='';await refresh();location.hash='home';
   }));
-  actions.append(rename);li.append(name,actions);return li;
+  const settings=button('','light car-settings',()=>openCarDetails(car));
+  settings.dataset.detailsId=String(car.id);settings.setAttribute('aria-label','بيانات العربية: '+car.name);settings.title='بيانات العربية';
+  settings.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.75h1.45l.56 2.21 1.63.68 1.96-1.17 2.05 2.05-1.17 1.96.68 1.63 2.21.56v2.66l-2.21.56-.68 1.63 1.17 1.96-2.05 2.05-1.96-1.17-1.63.68-.56 2.21h-2.9l-.56-2.21-1.63-.68-1.96 1.17-2.05-2.05 1.17-1.96-.68-1.63-2.21-.56v-2.66l2.21-.56.68-1.63-1.17-1.96L6.4 4.47l1.96 1.17 1.63-.68.56-2.21z"/><circle cx="12" cy="12" r="3"/></svg>';
+  actions.append(rename,settings);li.append(name,actions);return li;
  }));
  el('active-car').textContent=(list.find(car=>car.id===activeCar)??list[0]).name;
 }
@@ -406,9 +470,10 @@ function validateRestore(data){
  const importedCars=[];
  for(const row of data.cars){
   if(!object(row)||!key(row.id)||!text(row.name,120).trim())bad();
-  if(row.id===0){if(defaultSeen)bad();defaultSeen=true;if(row.name!==defaultCarName)importedCars.push({id:0,name:row.name});continue}
+  const details=cleanCarDetails(row);
+  if(row.id===0){if(defaultSeen)bad();defaultSeen=true;if(row.name!==defaultCarName||Object.keys(details).length)importedCars.push({id:0,name:row.name,...details});continue}
   if(carIds.has(row.id))bad();
-  carIds.add(row.id);importedCars.push({id:row.id,name:row.name});
+  carIds.add(row.id);importedCars.push({id:row.id,name:row.name,...details});
  }
  const ids=new Set(), importedRecords=[];
  for(const row of data.records){
