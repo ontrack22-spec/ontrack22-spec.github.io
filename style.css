@@ -152,3 +152,8 @@ body:has(.maintenance-dialog[open]){overflow:hidden}
 #view-home .home-hero p{margin:0}
 .pwa-tools{margin:16px 0;color:#21564f}
 .pwa-tools .install-help{margin:10px 0 0;color:#21564f;font-size:.88rem}
+
+.car-list li{flex-wrap:wrap}
+.car-list li>strong{flex:1 1 110px;min-width:0}
+.car-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.car-actions button{font-size:.84rem}

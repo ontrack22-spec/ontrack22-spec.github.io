@@ -62,7 +62,51 @@ function reset(){editing=null;form.reset();field('date').value=localDate();el('f
 function edit(row){selectSystem(storedSystem(row)||'all',true);editing=row.id;for(const k of ['job','date','km','cost','shop','note'])field(k).value=row[k]??'';el('form-title').textContent='تعديل السجل';el('save').textContent='حفظ التعديل';el('cancel').hidden=false;}
 function button(txt,css,act){const b=document.createElement('button');b.type='button';b.className=css;b.textContent=txt;b.addEventListener('click',act);return b}
 function p(tag,txt,css){const n=document.createElement(tag);n.textContent=txt;if(css)n.className=css;return n}
-function renderCars(){const a=[{id:0,name:'العربية الأولى'},...cars];el('car-list').replaceChildren(...a.map(car=>{const li=p('li','');li.append(p('strong',car.name));if(car.id===activeCar)li.append(p('small','محددة حاليًا'));else li.append(button('اختيار','light',async()=>{if(busy)return;activeCar=car.id;try{localStorage.setItem('car-maintenance-active-v2',String(activeCar))}catch{}activeSystem='all';reset();el('status').textContent='';await refresh();location.hash='home'}));return li}));el('active-car').textContent=(a.find(c=>c.id===activeCar)??a[0]).name}
+const defaultCarName='العربية الأولى';
+function listedCars(){return [cars.find(car=>car.id===0)??{id:0,name:defaultCarName},...cars.filter(car=>car.id!==0)]}
+const carRename=el('car-rename-dialog'), renameField=el('car-rename-name'), renameSave=el('car-rename-save'), renameCancel=el('car-rename-cancel'), renameError=el('car-rename-error');
+let renameCarId=null;
+function openRename(car){
+ if(!storageReady||busy)return;
+ renameCarId=car.id;renameField.value=car.name;renameError.textContent='';
+ carRename.showModal();renameField.focus();renameField.select();
+}
+renameCancel.onclick=()=>{if(!renameSave.disabled)carRename.close()};
+carRename.addEventListener('cancel',event=>{if(renameSave.disabled)event.preventDefault()});
+el('car-rename-form').addEventListener('submit',async event=>{
+ event.preventDefault();
+ if(!db||busy||renameCarId===null)return;
+ const name=renameField.value.trim(),id=renameCarId;
+ if(!name||name.length>120){renameError.textContent='اكتب اسم العربية في حدود ١٢٠ حرف.';return}
+ if(listedCars().some(car=>car.id!==id&&car.name===name)){renameError.textContent='الاسم ده موجود بالفعل.';return}
+ const car=cars.find(car=>car.id===id);
+ if(!car&&id!==0)return;
+ const updated={...car,id,name};
+ busy=true;renameSave.disabled=renameCancel.disabled=true;
+ try{
+  await transact('readwrite',store=>store.put(updated),'cars');
+  cars=car?cars.map(item=>item.id===id?updated:item):[updated,...cars];
+  carRename.close();renderCars();el('export').disabled=false;el('car-status').textContent='تم تعديل اسم العربية.';
+  el('car-list').querySelector('[data-car-id="'+id+'"]')?.focus();
+ }catch{renameError.textContent='الاسم ما اتحفظش. جرّب تاني.'}
+ finally{busy=false;renameSave.disabled=renameCancel.disabled=false}
+});
+function renderCars(){
+ const list=listedCars();
+ el('car-list').replaceChildren(...list.map(car=>{
+  const li=p('li',''), name=p('strong',car.name), actions=p('div','','car-actions');
+  const rename=button('تعديل الاسم','light car-rename-button',()=>openRename(car));
+  rename.dataset.carId=String(car.id);rename.setAttribute('aria-label','تعديل اسم '+car.name);
+  if(car.id===activeCar)actions.append(p('small','محددة حاليًا'));
+  else actions.append(button('اختيار','light',async()=>{
+   if(busy)return;
+   activeCar=car.id;try{localStorage.setItem('car-maintenance-active-v2',String(activeCar))}catch{}
+   activeSystem='all';reset();el('status').textContent='';await refresh();location.hash='home';
+  }));
+  actions.append(rename);li.append(name,actions);return li;
+ }));
+ el('active-car').textContent=(list.find(car=>car.id===activeCar)??list[0]).name;
+}
 async function refresh(){allRows=(await transact('readonly',s=>s.getAll())).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);rows=allRows.filter(row=>(row.carId??0)===activeCar);renderCars();
 el('count').textContent=fmt.format(rows.length);el('total').textContent=fmt.format(rows.reduce((a,b)=>a+(b.cost??0),0))+' ج.م.';el('export').disabled=!allRows.length&&!cars.length;renderSystemView();}
 function openEntry(row){
@@ -156,7 +200,7 @@ if((km&&!/^[0-9]{1,9}$/.test(km))||(cost&&!/^[0-9]{1,10}(\.[0-9]{1,2})?$/.test(c
 const row={job,date,carId:activeCar,system:activeSystem==='all'?null:activeSystem,km:km?Number(km):null,cost:cost?Number(cost):null,shop:field('shop').value.trim(),note:field('note').value.trim()};if(editing!==null)row.id=editing;busy=true;el('save').disabled=true;try{await transact('readwrite',s=>s.put(row));await refresh();el('form-dialog').close();el('status').textContent='اتحفظت على الجهاز ده.'}catch{el('form-status').textContent='الحفظ ما تمّش. اتأكد إن المتصفح يسمح بالتخزين.'}finally{busy=false;el('save').disabled=false}});
 el('cancel').addEventListener('click',()=>{if(!busy)el('form-dialog').close()});
 el('export').addEventListener('click',()=>{const a=document.createElement('a');const url=URL.createObjectURL(new Blob([JSON.stringify(backupData(),null,2)],{type:'application/json'}));a.href=url;a.download='car-maintenance-'+localDate()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
-el('car-form').addEventListener('submit',async e=>{e.preventDefault();if(!db||busy)return;const name=el('car-name').value.trim();if(!name){el('car-status').textContent='اكتب اسم العربية.';return}if(name==='العربية الأولى'||cars.some(c=>c.name===name)){el('car-status').textContent='الاسم ده موجود بالفعل.';return}
+el('car-form').addEventListener('submit',async e=>{e.preventDefault();if(!db||busy)return;const name=el('car-name').value.trim();if(!name){el('car-status').textContent='اكتب اسم العربية.';return}if(listedCars().some(c=>c.name===name)){el('car-status').textContent='الاسم ده موجود بالفعل.';return}
 busy=true;el('car-add').disabled=true;try{const id=await transact('readwrite',s=>s.add({name}),'cars');cars.push({id,name});el('car-form').reset();renderCars();el('export').disabled=false;el('car-status').textContent='تمت إضافة العربية. اختارها عشان تبدأ تسجل صيانتها.'}catch{el('car-status').textContent='العربية ما اتحفظتش.'}finally{busy=false;el('car-add').disabled=false}});
 reset();openDB().then(async x=>{db=x;cars=await transact('readonly',s=>s.getAll(),'cars');if(activeCar&&!cars.some(c=>c.id===activeCar))activeCar=0;await refresh();storageReady=true;renderSystemView();el('status').textContent='';el('save').disabled=false;el('car-add').disabled=false}).catch(()=>{el('status').textContent='التخزين المحلي غير متاح في المتصفح ده.';el('car-status').textContent=el('status').textContent;});
 if('serviceWorker'in navigator){const state=el('offline');const ready=()=>{if(navigator.serviceWorker.controller)state.textContent='جاهز للاستخدام بدون إنترنت'};navigator.serviceWorker.addEventListener('controllerchange',ready);navigator.serviceWorker.register('./sw.js').then(ready).catch(()=>{state.textContent='العمل بدون إنترنت غير متاح هنا'})}else el('offline').textContent='العمل بدون إنترنت غير متاح هنا';
@@ -181,7 +225,7 @@ installButton.addEventListener('click',async()=>{
 });
 
 // Google Drive backup for this browser; authorization is deliberately kept in memory.
-function backupData(){return {version:3,cars:[{id:0,name:'العربية الأولى'},...cars],records:allRows}}
+function backupData(){return {version:3,cars:listedCars(),records:allRows}}
 function initDriveBackup(){
  const scope='https://www.googleapis.com/auth/drive.file', key='car-maintenance-drive-v1';
  const api='https://www.googleapis.com/drive/v3/files';
@@ -362,7 +406,7 @@ function validateRestore(data){
  const importedCars=[];
  for(const row of data.cars){
   if(!object(row)||!key(row.id)||!text(row.name,120).trim())bad();
-  if(row.id===0){if(defaultSeen)bad();defaultSeen=true;continue}
+  if(row.id===0){if(defaultSeen)bad();defaultSeen=true;if(row.name!==defaultCarName)importedCars.push({id:0,name:row.name});continue}
   if(carIds.has(row.id))bad();
   carIds.add(row.id);importedCars.push({id:row.id,name:row.name});
  }
@@ -409,7 +453,7 @@ function initRestore(){
  }
  function preview(imported,source=''){
   snapshot=imported;
-  el('restore-summary').textContent='عربيات إضافية: '+fmt.format(snapshot.cars.length)+' · سجلات صيانة: '+fmt.format(snapshot.records.length);
+  el('restore-summary').textContent='عربيات إضافية: '+fmt.format(snapshot.cars.filter(car=>car.id!==0).length)+' · سجلات صيانة: '+fmt.format(snapshot.records.length);
   el('restore-source').textContent=source;el('restore-source').hidden=!source;
   err.textContent='';status.textContent='';dialog.showModal();
  }
