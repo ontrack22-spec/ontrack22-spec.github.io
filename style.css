@@ -290,3 +290,17 @@ button.vehicle-icon:hover{filter:brightness(1.06)}
 .service-comparison{min-width:112px;display:grid;gap:4px}
 .service-comparison small{font-size:.73rem;color:#314f4a}
 .service-comparison .service-reached{color:#85451d;font-weight:700}
+
+.entry-odometer-field{margin-top:10px}
+.entry-first-service-details summary{font-size:.78rem;font-weight:650}
+.entry-first-service-details label{margin-top:6px}
+.entry-service-suggestions{grid-column:1/-1;min-width:0;padding:12px 10px 6px;border:1px solid #b8d9ee;border-radius:14px;background:#eaf6ff;color:#184764}
+.entry-service-suggestions p{margin:0 0 5px;font-size:.77rem;line-height:1.45}
+.entry-service-suggestions .systems-heading span{color:#3b6076;white-space:nowrap}
+.service-suggestion-strip{scrollbar-color:#84b6d4 transparent;scroll-padding-inline:3px}
+.service-suggestion-strip[hidden]{display:none}
+.service-suggestion-card{flex:0 0 min(82%,240px);min-width:0;max-height:250px;overflow:auto;scroll-snap-align:start;padding:9px 10px;border:1px solid #c2dcf0;border-radius:12px;background:#f8fcff}
+.service-suggestion-card h4{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:0 0 6px;font-size:.9rem}
+.service-suggestion-card small{display:block;color:#3b6076;font-size:.7rem;font-weight:500}
+.service-suggestion-card ul{margin:0;padding-inline-start:16px}
+.service-suggestion-card li{padding:3px 0;font-size:.8rem;overflow-wrap:anywhere}

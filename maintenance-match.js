@@ -3,6 +3,9 @@
 const matchingPanel=el('entry-schedule-match'), matchFields=el('entry-schedule-fields');
 const referenceSelect=el('entry-schedule-reference'), firstService=el('entry-first-service');
 const matchList=el('entry-schedule-lines'), matchStatus=el('entry-schedule-status');
+const suggestionPanel=el('entry-service-suggestions'),suggestionSummary=el('entry-service-summary'),suggestionCards=el('entry-service-cards');
+const linkDetails=el('entry-link-details');
+
 const referencePath=/^[a-z0-9-]+\/[a-z0-9-]+\.json$/;
 const serviceRefs=new Map();
 let matchCar=null,matchRef=null,matchData=null,matchDraft=[],matchRequest=0,matchEditId,matchTimer;
@@ -133,14 +136,67 @@ function pendingScheduleLinks(job){
  const lines=draftLines(job);
  return matchDraft.filter(link=>lines.some(line=>line.n===link.n&&line.line===link.line));
 }
+function renderServiceSuggestions(context=null,candidates=null){
+ const mileage=norm(field('km').value);
+ if(!/^[0-9]{1,9}$/.test(mileage)){
+  suggestionPanel.hidden=true;suggestionCards.hidden=true;suggestionCards.replaceChildren();return;
+ }
+ suggestionPanel.hidden=false;
+ if(!matchRef||!matchData||!context||!candidates){
+  suggestionSummary.textContent=matchStatus.textContent;
+  suggestionCards.hidden=true;suggestionCards.replaceChildren();return;
+ }
+ const present=candidates.filter(x=>x.copy.state==='reached');
+ const origin=isPurchaseDate(firstService.value)?firstService.value:null;
+ const future=candidates.flatMap(candidate=>{
+  if(candidate.copy.state==='open'&&candidate.timing>0)return [candidate];
+  if(candidate.copy.state!=='reached'||!candidate.entry.points)return [];
+  // A fixed manufacturer checkpoint still has a next period without a logged job.
+  const targets=candidate.entry.points.map(point=>({...scheduleTarget(point,0,origin),sourceMonths:positive(point.months)}));
+  const target=targets.find(t=>!reachedTarget(t,context)&&(t.km!=null||t.date));
+  if(!target)return [];
+  const gaps=[target.km!=null&&serviceKm(context.km)?Math.max(0,target.km-context.km)/10000:null,
+    target.date&&context.date?Math.max(0,Date.parse(target.date)-Date.parse(context.date))/15552000000:null].filter(Number.isFinite);
+  return gaps.length?[{...candidate,copy:{...candidate.copy,target},timing:1/(1+Math.min(...gaps))}]:[];
+ });
+ const nearest=Math.max(0,...future.map(x=>x.timing));
+ const soon=future.filter(x=>Math.abs(x.timing-nearest)<1e-9);
+ const groups=[];
+ for(const [rows,stage] of [[present,'وصلت لفترتها'],[soon,'الفترة الجاية']]){
+  const actions=new Map();
+  for(const item of rows){
+   const action=item.entry.action;
+   if(!actions.has(action))actions.set(action,[]);
+   actions.get(action).push(item);
+  }
+  for(const [action,items] of actions)groups.push({action,items,stage});
+ }
+ suggestionSummary.textContent=groups.length
+  ?'حسب '+fmt.format(context.km)+' كم والجدول المختار. راجع اللي اتعمل قبل كده؛ الاقتراحات مش تسجيل تنفيذ.'
+  :'مفيش بنود إضافية نقدر نقترحها من الفترات المتاحة. راجع الجدول للبنود المشروطة.';
+ const oldScroll=suggestionCards.scrollLeft;
+ suggestionCards.replaceChildren(...groups.map(({action,items,stage})=>{
+  const card=p('article','','service-suggestion-card');
+  const heading=p('h4',scheduleActions[action]);heading.append(p('small',stage));
+  const list=p('ul','');
+  for(const {entry,copy} of items){
+   const li=p('li',entry.label),when=targetText(copy.target);
+   if(when)li.append(p('small',when));list.append(li);
+  }
+  card.append(heading,list);return card;
+ }));
+ suggestionCards.hidden=!groups.length;
+ if(groups.length)suggestionCards.scrollLeft=oldScroll;
+}
 function drawMatchOptions(){
- if(!matchData||!matchRef)return;
+ if(!matchData||!matchRef){renderServiceSuggestions();return;}
  const date=field('date').value,raw=norm(field('km').value);
  const context=serviceContext(date,/^[0-9]{1,9}$/.test(raw)?Number(raw):null,matchEditId);
  const origin=isPurchaseDate(firstService.value)?firstService.value:null;
  const kmNote=context.kmSource==='entered'?'العداد المكتوب':context.kmSource==='recorded'?'آخر قراءة مسجّلة لحد تاريخ الصيانة':context.kmSource==='purchase'?'قراءة الشراء المسجّلة':'مفيش قراءة عداد لحد التاريخ ده';
  matchStatus.textContent=kmNote+(context.km!=null?': '+fmt.format(context.km)+' كم':'')+'. اختار الرابط لو البند اتعمل فعلاً.';
  const candidates=timedCandidates(scheduleEntries(matchData),context,origin,matchRef.path);
+ renderServiceSuggestions(context,candidates);
  const draft=pendingScheduleLinks(field('job').value);
  const lines=draftLines(field('job').value).filter(x=>x.line.length<=1500).slice(0,100);
  const output=lines.map(({line,n})=>{
@@ -168,13 +224,14 @@ function drawMatchOptions(){
   });
   label.append(input);card.append(label);return card;
  });
- matchList.replaceChildren(...(output.length?output:[p('p','اكتب وصف الصيانة عشان يظهر اختيار لكل سطر.')]));
+ linkDetails.hidden=!output.length;
+ matchList.replaceChildren(...output);
 }
 async function activateMatch(ref,explicit=false){
  const request=++matchRequest;
- matchData=null;matchRef=null;firstService.disabled=true;matchList.replaceChildren();
- if(!ref){firstService.disabled=true;matchStatus.textContent='اختار الجدول المطابق لنسخة عربيتك.';if(explicit)try{localStorage.removeItem(matchKey(matchCar))}catch{}return}
- matchStatus.textContent='جاري تحميل بنود الجدول…';
+ matchData=null;matchRef=null;firstService.disabled=true;matchList.replaceChildren();linkDetails.hidden=true;
+ if(!ref){firstService.disabled=true;matchStatus.textContent='اختار الجدول المطابق لنسخة عربيتك.';if(explicit)try{localStorage.removeItem(matchKey(matchCar))}catch{}renderServiceSuggestions();return}
+ matchStatus.textContent='جاري تحميل بنود الجدول…';renderServiceSuggestions();
  try{
   if(!referencePath.test(ref.path))throw Error('path');
   let data=serviceRefs.get(ref.path);
@@ -191,7 +248,7 @@ async function activateMatch(ref,explicit=false){
   if(explicit)saveReferencePreference();
   drawMatchOptions();
  }catch{
-  if(request===matchRequest)matchStatus.textContent='الجدول مش متاح دلوقتي. تقدر تحفظ الصيانة من غير ربط.';
+  if(request===matchRequest){matchStatus.textContent='الجدول مش متاح دلوقتي. تقدر تحفظ الصيانة من غير ربط.';renderServiceSuggestions();}
  }
 }
 function saveReferencePreference(){
@@ -204,15 +261,15 @@ async function beginEntryMatch(row){
  matchDraft=Array.isArray(row?.scheduleLinks)?row.scheduleLinks.slice():[];
  matchData=null;matchRef=null;matchEditId=row?.id;
  clearTimeout(matchTimer);const ticket=++matchRequest;
- matchFields.hidden=true;firstService.disabled=true;matchList.replaceChildren();matchingPanel.open=false;
+ matchFields.hidden=true;firstService.disabled=true;matchList.replaceChildren();matchingPanel.open=true;linkDetails.open=false;linkDetails.hidden=true;suggestionCards.scrollLeft=0;
  matchStatus.textContent='اختار الجدول المطابق عشان يظهر اقتراح لكل بند.';
- if(!matchCar?.type||!matchCar.model){matchStatus.textContent='حدّد الماركة والموديل أولاً من صفحة السيارات.';return}
- matchStatus.textContent='بندوّر على جدول موثّق للموديل…';
+ if(!matchCar?.type||!matchCar.model){matchStatus.textContent='حدّد الماركة والموديل أولاً من صفحة السيارات.';renderServiceSuggestions();return}
+ matchStatus.textContent='بندوّر على جدول موثّق للموديل…';renderServiceSuggestions();
  try{
   const index=await readScheduleJson('index.json');
   if(ticket!==matchRequest||!el('form-dialog').open)return;
   visibleMatchRefs=(index.schedules??[]).filter(ref=>ref.market==='EG'&&referencePath.test(ref.path)&&scheduleMatches(matchCar.type,ref.make)&&scheduleMatches(matchCar.model,ref.model));
-  if(!visibleMatchRefs.length){matchStatus.textContent='لسه مفيش جدول مصري موثّق للموديل ده. تقدر تحفظ الصيانة عادي.';return}
+  if(!visibleMatchRefs.length){matchStatus.textContent='لسه مفيش جدول مصري موثّق للموديل ده. تقدر تحفظ الصيانة عادي.';renderServiceSuggestions();return}
   referenceSelect.replaceChildren(new Option('اختار النسخة المطابقة',''),...visibleMatchRefs.map(ref=>new Option(ref.variant+' · مصر',ref.path)));
   matchFields.hidden=false;
   const pref=referencePreference(matchCar);
@@ -220,7 +277,7 @@ async function beginEntryMatch(row){
   if(chosen)referenceSelect.value=chosen.path;
   await activateMatch(chosen);
  }catch{
-  if(ticket===matchRequest)matchStatus.textContent='مكتبة الجداول مش متاحة دلوقتي. تقدر تحفظ الصيانة عادي.';
+  if(ticket===matchRequest){matchStatus.textContent='مكتبة الجداول مش متاحة دلوقتي. تقدر تحفظ الصيانة عادي.';renderServiceSuggestions();}
  }
 }
 referenceSelect.addEventListener('change',()=>activateMatch(visibleMatchRefs.find(ref=>ref.path===referenceSelect.value),true));
