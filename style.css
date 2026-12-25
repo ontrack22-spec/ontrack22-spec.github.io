@@ -166,3 +166,21 @@ body:has(.maintenance-dialog[open]){overflow:hidden}
 #car-type-select{font:inherit;font-size:16px;color:#142c35;background:#fbfdfc;border:1px solid #acbfba;border-radius:10px;padding:10px;width:100%;min-width:0}
 #car-type-select:focus-visible{outline:3px solid #2c8e76;outline-offset:2px}
 #car-type-custom[hidden]{display:none}
+
+#car-type-select[hidden]{display:none}
+.brand-field{display:grid;gap:5px;font-weight:600;font-size:.92rem}
+.brand-picker-trigger{display:flex;justify-content:space-between;gap:12px;align-items:center;width:100%;text-align:start;background:#fbfdfc;border:1px solid #acbfba;font-size:1rem}
+.brand-picker-dialog{padding:0;width:min(96vw,560px);max-height:calc(100dvh - 28px);overflow:auto;background:#f7faf9}
+.brand-picker-top{position:sticky;top:0;z-index:1;background:#f7faf9;padding:14px 14px 12px;border-bottom:1px solid #e1e9e5}
+.brand-picker-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.brand-picker-heading h2{margin:0;font-size:1.16rem}
+.brand-search-label{font-size:.88rem;margin-bottom:4px}
+.brand-picker-grid{padding:12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.brand-card{display:grid;place-items:center;align-content:center;gap:7px;padding:6px 3px;min-height:82px;border-radius:14px;border:1px solid #dce8e2;background:#fff;color:#142c35;box-shadow:0 1px 3px #102c3408}
+.brand-card[aria-pressed=true]{color:#125749;border-color:#208170;background:#edf8f3;box-shadow:inset 0 0 0 1px #208170}
+.brand-card-name{line-height:1.25;font-size:.78rem;overflow-wrap:anywhere;text-align:center}
+.brand-tile-logo{display:grid;place-items:center;width:42px;height:42px;flex:none;color:#237765}
+.brand-tile-logo.has-brand-icon{background-image:url("./brand-logos.webp?v=29");background-size:420px auto;background-repeat:no-repeat;background-position:var(--logo-x) var(--logo-y)}
+.brand-picker-bottom{padding:0 12px 14px;display:flex;gap:8px;flex-wrap:wrap}
+.brand-picker-empty{text-align:center;padding:8px 12px 14px;color:#3b5f55}
+@media(max-width:340px){.brand-picker-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

@@ -1,0 +1,80 @@
+# Brand marks
+
+Identification only; marks belong to their respective owners. Dataset: https://github.com/filippofilip95/car-logos-dataset/tree/v2.9.0.
+
+- Arcfox: https://www.carlogos.org/car-logos/arcfox-logo-1250x220-show.png
+- Avatr: https://www.carlogos.org/car-logos/avatr-logo-2021.png
+- Alfa Romeo: https://www.carlogos.org/logo/Alfa-Romeo-logo-2015-1920x1080.png
+- Opel: https://www.carlogos.org/car-logos/opel-logo-2023.png
+- Audi: https://www.carlogos.org/car-logos/audi-logo-2016-640.png
+- Omoda: https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/master/local-logos/omoda.png
+- XPeng: https://www.carlogos.org/car-logos/xpeng-logo-2021-2700x1100-show.png
+- Exeed: https://www.carlogos.org/car-logos/exeed-logo-1200x200-show.png
+- MG: https://www.carlogos.org/logo/MG-logo-red-2010-1920x1080.png
+- MHERO: https://www.carlogos.org/car-logos/mhero-logo-2022.png
+- iCAR: https://www.carlogos.org/car-logos/icar-logo-2023.png
+- Isuzu: https://www.carlogos.org/logo/Isuzu-logo-1991-3840x2160.png
+- BAIC: https://www.carlogos.org/logo/BAIC-Motor-logo-2560x1440.png
+- Proton: https://www.carlogos.org/logo/Proton-logo-2016-2048x2048.png
+- Porsche: https://www.carlogos.org/car-logos/porsche-logo-2014-full-640.png
+- BMW: https://www.carlogos.org/car-logos/bmw-logo-2020-gray.png
+- BYD: https://www.carlogos.org/car-logos/byd-logo-2022.png
+- Peugeot: https://www.carlogos.org/car-logos/peugeot-logo-2021.png
+- Tesla: https://www.carlogos.org/car-logos/tesla-logo-2007-full-640.png
+- Toyota: https://www.carlogos.org/car-logos/toyota-logo-2020-europe-640.png
+- JAC: https://www.carlogos.org/logo/JAC-Motors-logo-2016-1920x1080.png
+- Jaguar: https://www.carlogos.org/car-logos/jaguar-logo-2021-640.png
+- Jaecoo: https://commons.wikimedia.org/wiki/File:Jaecoo_wordmark.svg
+- GMC: https://www.carlogos.org/logo/GMC-logo-2200x600.png
+- GAC: https://www.carlogos.org/logo/GAC-Group-logo-2560x1440.png
+- Jeep: https://www.carlogos.org/car-logos/jeep-logo-1993-640.png
+- Jetour: https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/master/local-logos/jetour.png
+- Geely: https://www.carlogos.org/car-logos/geely-logo-2023.png
+- Genesis: https://www.carlogos.org/logo/Genesis-logo-640x248.jpg
+- JMC: https://www.carlogos.org/logo/Jiangling-logo-1280x1024.png
+- Dodge: https://www.carlogos.org/car-logos/dodge-logo-2010-640.png
+- Dongfeng: https://www.carlogos.org/logo/Dongfeng-logo-2560x1440.png
+- DS: https://www.carlogos.org/logo/DS-logo-2009-1920x1080.png
+- Deepal: https://www.carlogos.org/car-logos/deepal-logo-2022.png
+- ROX: https://www.carlogos.org/car-logos/rox-logo-2023.png
+- Rolls-Royce: https://www.carlogos.org/logo/Rolls-Royce-logo-2048x2048.png
+- Renault: https://www.carlogos.org/car-logos/renault-logo-2021.png
+- Zeekr: https://www.carlogos.org/car-logos/zeekr-logo-2300x700-show.png
+- SsangYong: https://www.carlogos.org/logo/SsangYong-logo-2560x1440.png
+- Citroën: https://www.carlogos.org/car-logos/citroen-logo-2022.png
+- Škoda: https://www.carlogos.org/car-logos/skoda-logo-2022.png
+- Smart: https://www.carlogos.org/car-logos/smart-logo-2022.png
+- Soueast: https://www.carlogos.org/logo/Soueast-logo-1995-800x600.png
+- Suzuki: https://www.carlogos.org/logo/Suzuki-logo-5000x2500.png
+- SEAT: https://www.carlogos.org/logo/SEAT-logo-2012-6000x5000.png
+- Changan: https://www.carlogos.org/logo/Changan-logo-2010-2560x1440.png
+- Xiaomi: https://www.carlogos.org/car-logos/xiaomi-logo-2023.png
+- Chery: https://www.carlogos.org/logo/Chery-logo-2013-3840x2160.png
+- Chevrolet: https://www.carlogos.org/logo/Chevrolet-logo-2013-2560x1440.png
+- FAW: https://www.carlogos.org/logo/FAW-logo-1920x1080.png
+- Foton: https://www.carlogos.org/logo/Foton-logo-1920x1080.png
+- Ford: https://www.carlogos.org/car-logos/ford-logo-2017-640.png
+- Volvo: https://www.carlogos.org/car-logos/volvo-logo-2021.png
+- Volkswagen: https://www.carlogos.org/logo/Volkswagen-logo-2019-1500x1500.png
+- Voyah: https://www.carlogos.org/car-logos/voyah-logo-2020.png
+- Fiat: https://www.carlogos.org/car-logos/fiat-logo-2020.png
+- Cadillac: https://www.carlogos.org/car-logos/cadillac-logo-2021-full-640.png
+- Kaiyi: https://www.carlogos.org/car-logos/kaiyi-logo-2022.png
+- Cupra: https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/master/local-logos/cupra.png
+- KGM: https://commons.wikimedia.org/wiki/File:KG_Mobility_brand_logo.svg
+- Kia: https://upload.wikimedia.org/wikipedia/commons/b/b6/KIA_logo3.svg
+- Lada: https://www.carlogos.org/car-logos/lada-logo-2021.png
+- Land Rover: https://www.carlogos.org/logo/Land-Rover-logo-2011-1920x1080.png
+- Lexus: https://www.carlogos.org/logo/Lexus-logo-1988-1920x1080.png
+- Li Auto: https://www.carlogos.org/car-logos/lixiang-logo-1050x300-show.png
+- Lynk & Co: https://www.carlogos.org/car-logos/lynkco-logo-2150x400-show.png
+- Mazda: https://www.carlogos.org/car-logos/mazda-logo-2018-vertical-640.png
+- Maserati: https://www.carlogos.org/car-logos/maserati-logo-2020-640.png
+- Mercedes-Benz: https://www.carlogos.org/logo/Mercedes-Benz-logo-2011-1920x1080.png
+- Mitsubishi: https://www.carlogos.org/logo/Mitsubishi-logo-2000x2500.png
+- Nissan: https://www.carlogos.org/car-logos/nissan-logo-2020-black-show.png
+- Haval: https://www.carlogos.org/logo/Haval-logo-1366x768.png
+- Hummer: https://www.carlogos.org/logo/Hummer-logo-2000x205.png
+- Honda: https://www.carlogos.org/car-logos/honda-logo-2000-full-640.png
+- Hongqi: https://www.carlogos.org/car-logos/hongqi-logo-2018-800x600-show.png
+- Hyundai: https://www.carlogos.org/car-logos/hyundai-logo-2011-640.png

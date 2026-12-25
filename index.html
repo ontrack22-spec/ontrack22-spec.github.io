@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102c34"><title>Ontrack | سجل صيانة السيارة</title><link rel="manifest" href="./app.webmanifest?v=20"><link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./style.css?v=24"><script defer src="./app.js?v=28"></script></head><body>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102c34"><title>Ontrack | سجل صيانة السيارة</title><link rel="manifest" href="./app.webmanifest?v=20"><link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./style.css?v=29"><script defer src="./brand-logos.js?v=29"></script><script defer src="./app.js?v=29"></script></head><body>
 <main><div id="view-home"><header class="home-hero"><h1>سجل صيانة السيارة</h1><p>كل صيانة وتكلفتها في مكان واحد</p></header>
 <section class="vehicle-systems" aria-label="أنظمة العربية">
 <div class="vehicle-heading"><span class="vehicle-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 10 1.5-4a2 2 0 0 1 1.9-1.3h9.2A2 2 0 0 1 18.5 6l1.5 4M5 17v2m14-2v2M3 12a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM7 13.5h.01m10 0h.01"/></svg></span><div><p class="vehicle-kicker">العربية الحالية</p><h2 id="active-car">العربية الأولى</h2></div></div>
@@ -27,7 +27,9 @@
 <h2 id="car-details-title">بيانات السيارة</h2><p id="car-details-name" class="car-details-name"></p>
 <form id="car-details-form">
 <div class="car-detail-fields">
-<label>ماركة السيارة <select id="car-type-select"><option value="">اختار ماركة السيارة</option><option value="__custom__">أخرى (اكتب الماركة)</option></select></label>
+<div class="brand-field"><span id="brand-field-label">ماركة السيارة</span>
+<button type="button" id="brand-picker-open" class="brand-picker-trigger light" aria-haspopup="dialog" aria-labelledby="brand-field-label brand-current"><span id="brand-current">اختار ماركة السيارة</span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+<select id="car-type-select" hidden aria-hidden="true" tabindex="-1"><option value="">اختار ماركة السيارة</option><option value="__custom__">أخرى (اكتب الماركة)</option></select></div>
 <label id="car-type-custom" hidden>اكتب ماركة السيارة <input name="type" maxlength="80" placeholder="مثلاً: ميتسوبيشي"></label>
 <label>سنة الموديل <input name="modelYear" type="text" inputmode="numeric" maxlength="4" placeholder="٢٠١٣" dir="auto"></label>
 <label>رقم اللوحة <input name="plate" maxlength="30" placeholder="الحروف والأرقام" dir="auto" spellcheck="false"></label>
@@ -36,6 +38,16 @@
 <div class="controls"><button type="submit" id="car-details-save">حفظ البيانات</button><button type="button" class="light" id="car-details-cancel">إلغاء</button></div>
 <p class="status" id="car-details-error" role="alert"></p>
 </form></dialog>
+<dialog id="brand-picker-dialog" class="maintenance-dialog brand-picker-dialog" aria-labelledby="brand-picker-title">
+<div class="brand-picker-top">
+<div class="brand-picker-heading"><h2 id="brand-picker-title">اختار ماركة السيارة</h2><button id="brand-picker-close" class="light close-dialog" type="button" aria-label="إغلاق اختيار الماركة" autofocus>×</button></div>
+<label for="brand-picker-search" class="brand-search-label">ابحث في الماركات</label>
+<input id="brand-picker-search" type="search" placeholder="مثلاً: تويوتا أو Toyota" autocomplete="off">
+</div>
+<div id="brand-picker-grid" class="brand-picker-grid" aria-label="ماركات السيارات"></div>
+<p id="brand-picker-empty" class="brand-picker-empty" hidden role="status">مفيش ماركات مطابقة للبحث.</p>
+<div class="brand-picker-bottom"><button id="brand-picker-custom" class="light" type="button">أخرى (اكتب الماركة)</button><button id="brand-picker-clear" class="light" type="button">بدون تحديد</button></div>
+</dialog>
 <section id="view-more" class="panel tab-panel" hidden><div class="eyebrow page-kicker">دفتر العربية</div><h1>المزيد</h1><p>نزّل نسخة JSON من سجلات الصيانة والسيارات الموجودة على الجهاز ده.</p><button id="export" class="light export-all" type="button" disabled>تنزيل نسخة JSON</button><section class="drive-card restore-card" aria-labelledby="restore-title">
 <h2 id="restore-title">استعادة البيانات</h2>
 <p>هات آخر نسخة من حساب Google المرتبط أو اختار ملف JSON من جهازك. الاستعادة متاحة لما السجل يكون فاضي.</p>

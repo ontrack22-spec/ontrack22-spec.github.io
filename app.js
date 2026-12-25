@@ -139,11 +139,56 @@ async function fetchCarTypes(){
   if(res.ok&&!res.headers.get('content-type')?.includes('text/html'))carTypeOptions=parseCarTypes(await res.text());
  }catch{/* Manual entry remains available. */}
 }
+const brandPicker=el('brand-picker-dialog'), brandOpen=el('brand-picker-open');
+const brandSearch=el('brand-picker-search'), brandGrid=el('brand-picker-grid');
+const brandAssets=window.ontrackBrandAssets??Object.create(null);
+function normalizedBrandSearch(value){
+ return value.normalize('NFKD').toLowerCase().replace(/\p{M}/gu,'').replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\p{L}\p{N}]+/gu,'');
+}
+function renderBrandCards(){
+ const query=normalizedBrandSearch(brandSearch.value);
+ const filtered=carTypeOptions.filter(name=>{
+  const info=Object.hasOwn(brandAssets,name)?brandAssets[name]:[];
+  return normalizedBrandSearch(name+(info[2]??'')).includes(query);
+ });
+ const cards=filtered.map(name=>{
+  const tile=button('', 'brand-card',()=>chooseBrand(name));
+  const icon=p('span','','brand-tile-logo');icon.setAttribute('aria-hidden','true');
+  const info=Object.hasOwn(brandAssets,name)?brandAssets[name]:null;
+  if(info&&Number.isInteger(info[0])&&Number.isInteger(info[1])){
+   icon.classList.add('has-brand-icon');icon.style.setProperty('--logo-x',(-info[0]*42)+'px');icon.style.setProperty('--logo-y',(-info[1]*42)+'px');
+  }else{
+   icon.innerHTML='<svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11 1.5-4a2 2 0 0 1 1.9-1.3h9.2a2 2 0 0 1 1.9 1.3l1.5 4M5 17v2m14-2v2M3 12a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v5H3zm4 2h.01m10 0h.01"/></svg>';
+  }
+  tile.setAttribute('aria-pressed',String(carTypeSelect.value===name));
+  tile.append(icon,p('span',name,'brand-card-name'));return tile;
+ });
+ brandGrid.replaceChildren(...cards);
+ el('brand-picker-empty').hidden=cards.length>0;
+}
+function updateBrandLabel(){
+ const selected=carTypeSelect.value;
+ el('brand-current').textContent=selected===customTypeChoice?'أخرى (اكتب الماركة)':selected||'اختار ماركة السيارة';
+}
+function chooseBrand(value){
+ carTypeSelect.value=value;typeTouched=true;
+ carTypeCustom.hidden=value!==customTypeChoice;
+ updateBrandLabel();brandPicker.close();if(value===customTypeChoice)getDetailsField('type').focus();else brandOpen.focus();
+}
+brandOpen.onclick=()=>{
+ if(!carDetailsDialog.open||brandPicker.open)return;
+ brandSearch.value='';renderBrandCards();brandPicker.showModal();brandPicker.scrollTop=0;
+};
+el('brand-picker-close').onclick=()=>brandPicker.close();
+el('brand-picker-custom').onclick=()=>chooseBrand(customTypeChoice);
+el('brand-picker-clear').onclick=()=>chooseBrand('');
+brandSearch.addEventListener('input',renderBrandCards);
 function setCarTypeOptions(saved){
  carTypeSelect.replaceChildren(new Option('اختار ماركة السيارة',''),...carTypeOptions.map(type=>new Option(type,type)),new Option('أخرى (اكتب الماركة)',customTypeChoice));
  carTypeSelect.value=!saved?'':carTypeOptions.includes(saved)?saved:customTypeChoice;
  carTypeCustom.hidden=carTypeSelect.value!==customTypeChoice;
  getDetailsField('type').value=saved??'';
+ updateBrandLabel();if(brandPicker.open)renderBrandCards();
 }
 carTypeSelect.addEventListener('change',()=>{
  typeTouched=true;
