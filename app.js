@@ -1,0 +1,307 @@
+'use strict';
+const el = id => document.getElementById(id);
+const form = el('form');
+const field = name => form.elements.namedItem(name);
+const fmt = new Intl.NumberFormat('ar-EG',{maximumFractionDigits:2});
+const dateFmt = new Intl.DateTimeFormat('ar-EG',{dateStyle:'medium'});
+let db, rows=[], allRows=[], cars=[], activeCar=0, editing=null, busy=false;
+try{const saved=Number(localStorage.getItem('car-maintenance-active-v2'));if(Number.isSafeInteger(saved)&&saved>0)activeCar=saved}catch{}
+const systems=[
+ ['all','الكل','<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>'],
+ ['engine','الموتور','<path d="M3 10v6m0-3h3m3-7h7m-3 0v3m-7 2h3l2-2h5l2 3h3v6h-5l-2-2H6z"/>'],
+ ['brakes','الفرامل','<circle cx="11" cy="12" r="8"/><circle cx="11" cy="12" r="2"/><path d="M10 7h.01M6 12h.01m5 5h.01m6-12 3 2 2 6-2 3-3-2"/>'],
+ ['electrical','الكهرباء والبطارية','<rect x="3" y="7" width="18" height="12" rx="2"/><path d="M7 5v2m10-2v2m-11 6h5m-2.5-2.5v5M15 13h3"/>'],
+ ['cooling','التبريد','<path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0zm2-6v9m5-10h3m-3 4h2"/><circle cx="12" cy="18" r="1"/>'],
+ ['transmission','الفتيس','<circle cx="6" cy="5" r="1.5"/><circle cx="12" cy="5" r="1.5"/><circle cx="18" cy="5" r="1.5"/><circle cx="6" cy="19" r="1.5"/><circle cx="12" cy="19" r="1.5"/><path d="M6 7v10m6-10v10m6-10v5H6"/>'],
+ ['suspension','العفشة','<path d="m7 4 13 13M4 7l3-3m10 16 3-3M7 10l3-3m-1 6 4-4m-1 7 4-4m-1 7 4-4"/>'],
+ ['tires','الكاوتش','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="m8 4 2 3m10 1-3 2m-1 10-2-3m-10-1 3-2"/>'],
+ ['ac','التكييف','<path d="M12 3v18M4 7l16 10M4 17 20 7M9 5l3 2 3-2M9 19l3-2 3 2M4 10l3-1V6m10 12v-3l3-1M4 14l3 1v3m10-12v3l3 1"/>'],
+ ['other','أخرى','<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>']
+];
+let activeSystem='all',storageReady=false;
+const systemLabel=id=>systems.find(s=>s[0]===id)?.[1];
+const storedSystem=row=>systemLabel(row.system)&&row.system!=='all'?row.system:null;
+function renderSystemView(){
+ const label=systemLabel(activeSystem);
+ const shown=activeSystem==='all'?rows:rows.filter(row=>storedSystem(row)===activeSystem);
+ for(const b of el('system-strip').children)b.setAttribute('aria-pressed',String(b.dataset.system===activeSystem));
+ el('system-context').textContent=activeSystem==='all'?'اختار نظام من فوق لتصنيف السجل، أو احفظه بدون تصنيف.':'هيتسجّل تحت: '+label;
+ el('records-title').textContent=activeSystem==='all'?'سجل الأعطال والصيانة':'سجل '+label;
+ el('empty').textContent=activeSystem==='all'?'لسه مفيش أعطال أو صيانة مسجّلة.':'لسه مفيش سجلات للنظام ده.';
+ el('empty').hidden=shown.length>0;
+ renderRecords(shown);
+}
+function selectSystem(id,reveal=false){
+ activeSystem=systemLabel(id)?id:'all';
+ renderSystemView();
+ if(reveal)el('system-strip').querySelector('[aria-pressed="true"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+for(const [id,label,icon] of systems){
+ const b=button('', 'system-tab',()=>selectSystem(id));
+ b.dataset.system=id;
+ b.innerHTML='<span class="system-icon"><svg viewBox="0 0 24 24" aria-hidden="true">'+icon+'</svg></span>';
+ b.append(p('span',label,'system-name'));
+ el('system-strip').append(b);
+}
+const views=['home','cars','more'];
+const nav=document.querySelector('.bottom-nav'),dockPath=el('dock-path');
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+let dockX=null,dockFrame=0;
+function drawDock(x){const w=nav.clientWidth,h=nav.clientHeight;if(!w||!h)return;dockPath.setAttribute('d',`M0 0 H${x-54} C${x-39} 0 ${x-35} 5 ${x-28} 16 C${x-21} 31 ${x-12} 36 ${x} 36 C${x+12} 36 ${x+21} 31 ${x+28} 16 C${x+35} 5 ${x+39} 0 ${x+54} 0 H${w} V${h} H0Z`)}
+function moveDock(animate=true){const a=nav.querySelector('[aria-current="page"]').getBoundingClientRect(),outer=nav.getBoundingClientRect();const goal=a.left+a.width/2-outer.left;const from=dockX??goal;cancelAnimationFrame(dockFrame);
+if(!animate||reducedMotion.matches||Math.abs(from-goal)<1){dockX=goal;drawDock(goal);return}
+let start;function tick(now){start??=now;const t=Math.min(1,(now-start)/300);dockX=from+(goal-from)*(1-Math.pow(1-t,3));drawDock(dockX);if(t<1)dockFrame=requestAnimationFrame(tick)}dockFrame=requestAnimationFrame(tick)}
+window.addEventListener('resize',()=>moveDock(false));
+function renderView(){const dest=location.hash.slice(1),view=views.includes(dest)?dest:'home';for(const k of views){el('view-'+k).hidden=k!==view;const link=document.querySelector('[data-view="'+k+'"]');if(k===view)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')}moveDock();window.scrollTo(0,0)}
+window.addEventListener('hashchange',renderView);renderView();
+function localDate(){const n=new Date();return [n.getFullYear(),n.getMonth()+1,n.getDate()].map(x=>String(x).padStart(2,'0')).join('-')}
+function norm(s){return s.trim().replace(/[٠-٩۰-۹]/g,c=>{const n=c.charCodeAt(0);return String(n>=1776?n-1776:n-1632)}).replace(/٫/g,'.')}
+function openDB(){return new Promise((ok,no)=>{const r=indexedDB.open('car-maintenance-local-v1',2);r.onupgradeneeded=()=>{const s=r.result.objectStoreNames;if(!s.contains('maintenance'))r.result.createObjectStore('maintenance',{keyPath:'id',autoIncrement:true});if(!s.contains('cars'))r.result.createObjectStore('cars',{keyPath:'id',autoIncrement:true});};r.onsuccess=()=>{const conn=r.result;conn.onversionchange=()=>conn.close();ok(conn);};r.onerror=()=>no(r.error);r.onblocked=()=>no(new Error('blocked'));})}
+function transact(mode,fn,store='maintenance'){return new Promise((ok,no)=>{const t=db.transaction(store,mode),r=fn(t.objectStore(store));t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error||r.error);t.onabort=()=>no(t.error||r.error);})}
+function reset(){editing=null;form.reset();field('date').value=localDate();el('form-title').textContent='سجّل عطل أو صيانة';el('save').textContent='حفظ الصيانة';el('cancel').hidden=true}
+function edit(row){selectSystem(storedSystem(row)||'all',true);editing=row.id;for(const k of ['job','date','km','cost','shop','note'])field(k).value=row[k]??'';el('form-title').textContent='تعديل السجل';el('save').textContent='حفظ التعديل';el('cancel').hidden=false;}
+function button(txt,css,act){const b=document.createElement('button');b.type='button';b.className=css;b.textContent=txt;b.addEventListener('click',act);return b}
+function p(tag,txt,css){const n=document.createElement(tag);n.textContent=txt;if(css)n.className=css;return n}
+function renderCars(){const a=[{id:0,name:'العربية الأولى'},...cars];el('car-list').replaceChildren(...a.map(car=>{const li=p('li','');li.append(p('strong',car.name));if(car.id===activeCar)li.append(p('small','محددة حاليًا'));else li.append(button('اختيار','light',async()=>{if(busy)return;activeCar=car.id;try{localStorage.setItem('car-maintenance-active-v2',String(activeCar))}catch{}activeSystem='all';reset();el('status').textContent='';await refresh();location.hash='home'}));return li}));el('active-car').textContent=(a.find(c=>c.id===activeCar)??a[0]).name}
+async function refresh(){allRows=(await transact('readonly',s=>s.getAll())).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);rows=allRows.filter(row=>(row.carId??0)===activeCar);renderCars();
+el('count').textContent=fmt.format(rows.length);el('total').textContent=fmt.format(rows.reduce((a,b)=>a+(b.cost??0),0))+' ج.م.';el('export').disabled=!allRows.length&&!cars.length;renderSystemView();}
+function openEntry(row){
+ el('form-status').textContent='';
+ if(row){edit(row)}else{reset()}
+ el('cancel').hidden=false;
+ el('cancel').textContent=row?'إلغاء التعديل':'إلغاء';
+ el('form-dialog').showModal();
+ field('job').focus();
+}
+function jobLines(job){return String(job??'').split(/\r\n?|\n/).map(line=>line.trim()).filter(Boolean)}
+function openDetails(row){
+ const lines=jobLines(row.job);
+ const jobs=el('record-jobs');
+ el('record-name').textContent=lines.length===1?lines[0]:'بنود الصيانة';
+ jobs.hidden=lines.length<2;
+ jobs.replaceChildren(...(jobs.hidden?[]:lines.map(line=>p('li',line))));
+ const values=[
+  ['النظام',systemLabel(storedSystem(row))||'بدون تصنيف'],
+  ['التاريخ',dateFmt.format(new Date(row.date+'T12:00:00'))],
+  ['قراءة العداد',row.km==null?'غير مسجّلة':fmt.format(row.km)+' كم'],
+  ['التكلفة',row.cost==null?'غير مسجّلة':fmt.format(row.cost)+' ج.م.'],
+  ['الورشة',row.shop||'غير مسجّلة'],['ملاحظات',row.note||'بدون ملاحظات']
+ ];
+ el('record-fields').replaceChildren(...values.map(([key,value])=>{const item=p('div','');item.append(p('dt',key),p('dd',value));return item}));
+ el('record-status').textContent='';
+ el('record-controls').replaceChildren(button('تعديل','light',()=>{el('record-dialog').close();openEntry(row)}),button('حذف','danger',async()=>{
+  if(busy||!confirm('تحذف عملية الصيانة دي؟'))return;
+  busy=true;
+  try{await transact('readwrite',s=>s.delete(row.id));await refresh();el('record-dialog').close();el('status').textContent='تم الحذف.'}
+  catch{el('record-status').textContent='الحذف ما تمّش.'}
+  finally{busy=false}
+ }));
+ el('record-dialog').showModal();
+}
+function drawRoute(count){
+ const intro=52,row=120,end=112;
+ const map=el('route-map');
+ const finish=intro+count*row+48;
+ let d='M -12 '+(intro+14);
+ if(!count)d+=' H 154 Q 180 '+(intro+14)+' 180 '+(intro+37)+' V '+finish;
+ for(let i=0;i<count;i++){
+  const y=intro+i*row+14,right=i%2===0;
+  const near=right?258:102,edge=right?327:33,control=right?304:56;
+  d+=' H '+near+' C '+control+' '+y+' '+edge+' '+(y+25)+' '+edge+' '+(y+60)+' C '+edge+' '+(y+95)+' '+control+' '+(y+120)+' '+near+' '+(y+120);
+  if(i===count-1){const turn=right?201:159;d+=' H '+turn+' Q 180 '+(y+120)+' 180 '+(y+142)+' V '+finish}
+ }
+ map.setAttribute('viewBox','0 0 360 '+(intro+count*row+end));
+ el('route-bed').setAttribute('d',d);
+ el('route-dash').setAttribute('d',d);
+}
+const plusIcon='<path d="M12 5v14M5 12h14"/>';
+const toolIcon='<path d="m14.8 6.7 2.5 2.5L21 5.5a5.5 5.5 0 0 1-7.1 7.1L7 19.5a1.8 1.8 0 0 1-2.5-2.5l6.9-6.9a5.5 5.5 0 0 1 7.1-7.1z"/>';
+function routeRow(row,index){
+ const isAdd=!row;
+ const side=isAdd?'end':index%2?'left':'right';
+ const li=p('li','','route-row route-'+side);
+ const b=button('','station-button',()=>isAdd?openEntry(null):openDetails(row));
+ const icon=isAdd?plusIcon:toolIcon;
+ b.innerHTML='<span class="station-disc"><svg viewBox="0 0 24 24" aria-hidden="true">'+icon+'</svg></span>';
+ if(!isAdd){
+  const kmKnown=Number.isFinite(row.km)&&row.km>=0;
+  const km=p('span',kmKnown?fmt.format(row.km)+' كم':'غير مسجّل','station-km');
+  km.setAttribute('dir','rtl');
+  km.setAttribute('aria-label',kmKnown?'قراءة العداد: '+km.textContent:'قراءة العداد غير مسجّلة');
+  const dial=b.querySelector('.station-disc');
+  dial.classList.add('station-gauge');
+  dial.append(km);
+ }
+ const caption=p('span','','station-caption');
+ const lines=isAdd?[]:jobLines(row.job);
+ caption.append(p('strong',isAdd?'إضافة صيانة جديدة':lines[0]||'صيانة'));
+ if(lines.length>1){caption.append(p('small',fmt.format(lines.length)+' بنود'));}
+ if(!isAdd){caption.append(p('small',dateFmt.format(new Date(row.date+'T12:00:00'))));const label=systemLabel(storedSystem(row));if(label)caption.append(p('span',label,'station-category'))}
+ b.append(caption);b.disabled=isAdd&&!storageReady;li.append(b);
+ return li;
+}
+function renderRecords(shown){
+ const timeline=[...shown].reverse();
+ drawRoute(timeline.length);
+ el('records').replaceChildren(...timeline.map(routeRow),routeRow(null,timeline.length));
+}
+selectSystem('all');
+el('record-close').addEventListener('click',()=>el('record-dialog').close());
+el('form-close').addEventListener('click',()=>{if(!busy)el('form-dialog').close()});
+el('form-dialog').addEventListener('cancel',event=>{if(busy)event.preventDefault()});
+el('form-dialog').addEventListener('close',()=>{reset();el('form-status').textContent=''});
+form.addEventListener('submit',async e=>{e.preventDefault();if(busy||!db)return;const job=field('job').value.trim(),km=norm(field('km').value),cost=norm(field('cost').value),date=field('date').value;
+if(!job){el('form-status').textContent='اكتب نوع الصيانة.';return}
+if((km&&!/^[0-9]{1,9}$/.test(km))||(cost&&!/^[0-9]{1,10}(\.[0-9]{1,2})?$/.test(cost))){el('form-status').textContent='العداد رقم صحيح والتكلفة رقم بالجنيه، بدون فواصل آلاف.';return}
+const row={job,date,carId:activeCar,system:activeSystem==='all'?null:activeSystem,km:km?Number(km):null,cost:cost?Number(cost):null,shop:field('shop').value.trim(),note:field('note').value.trim()};if(editing!==null)row.id=editing;busy=true;el('save').disabled=true;try{await transact('readwrite',s=>s.put(row));await refresh();el('form-dialog').close();el('status').textContent='اتحفظت على الجهاز ده.'}catch{el('form-status').textContent='الحفظ ما تمّش. اتأكد إن المتصفح يسمح بالتخزين.'}finally{busy=false;el('save').disabled=false}});
+el('cancel').addEventListener('click',()=>{if(!busy)el('form-dialog').close()});
+el('export').addEventListener('click',()=>{const a=document.createElement('a');const url=URL.createObjectURL(new Blob([JSON.stringify(backupData(),null,2)],{type:'application/json'}));a.href=url;a.download='car-maintenance-'+localDate()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+el('car-form').addEventListener('submit',async e=>{e.preventDefault();if(!db||busy)return;const name=el('car-name').value.trim();if(!name){el('car-status').textContent='اكتب اسم العربية.';return}if(name==='العربية الأولى'||cars.some(c=>c.name===name)){el('car-status').textContent='الاسم ده موجود بالفعل.';return}
+busy=true;el('car-add').disabled=true;try{const id=await transact('readwrite',s=>s.add({name}),'cars');cars.push({id,name});el('car-form').reset();renderCars();el('export').disabled=false;el('car-status').textContent='تمت إضافة العربية. اختارها عشان تبدأ تسجل صيانتها.'}catch{el('car-status').textContent='العربية ما اتحفظتش.'}finally{busy=false;el('car-add').disabled=false}});
+reset();openDB().then(async x=>{db=x;cars=await transact('readonly',s=>s.getAll(),'cars');if(activeCar&&!cars.some(c=>c.id===activeCar))activeCar=0;await refresh();storageReady=true;renderSystemView();el('status').textContent='';el('save').disabled=false;el('car-add').disabled=false}).catch(()=>{el('status').textContent='التخزين المحلي غير متاح في المتصفح ده.';el('car-status').textContent=el('status').textContent;});
+if('serviceWorker'in navigator){const state=el('offline');const ready=()=>{if(navigator.serviceWorker.controller)state.textContent='جاهز للاستخدام بدون إنترنت'};navigator.serviceWorker.addEventListener('controllerchange',ready);navigator.serviceWorker.register('./sw.js').then(ready).catch(()=>{state.textContent='العمل بدون إنترنت غير متاح هنا'})}else el('offline').textContent='العمل بدون إنترنت غير متاح هنا';
+
+const installButton=el('install'),installHelp=el('install-help');
+let installPrompt=null,alreadyInstalled=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
+function hideInstallHelp(){installHelp.hidden=true;installButton.setAttribute('aria-expanded','false')}
+function setInstalled(){alreadyInstalled=true;installPrompt=null;installButton.hidden=true;hideInstallHelp()}
+function explainInstall(){
+ const android=/Android/i.test(navigator.userAgent);
+ installHelp.textContent=android?'لو فاتح الصفحة من جوّه تطبيق تاني، افتحها في Chrome. من قائمة ⋮ اختار «إضافة إلى الشاشة الرئيسية» ثم «تثبيت» لو ظهر.':'من قائمة المتصفح، اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية» لو الخيار متاح.';
+ installHelp.hidden=false;installButton.setAttribute('aria-expanded','true');
+}
+if(alreadyInstalled)setInstalled();
+window.addEventListener('beforeinstallprompt',event=>{if(alreadyInstalled)return;event.preventDefault();installPrompt=event;hideInstallHelp()});
+window.addEventListener('appinstalled',setInstalled);
+installButton.addEventListener('click',async()=>{
+ if(alreadyInstalled)return;
+ if(!installPrompt){if(installHelp.hidden)explainInstall();else hideInstallHelp();return;}
+ const prompt=installPrompt;installPrompt=null;hideInstallHelp();installButton.disabled=true;
+ try{await prompt.prompt();const choice=await prompt.userChoice;if(choice.outcome==='accepted')setInstalled()}catch{explainInstall()}finally{installButton.disabled=false}
+});
+
+// Google Drive backup for this browser; authorization is deliberately kept in memory.
+function backupData(){return {version:3,cars:[{id:0,name:'العربية الأولى'},...cars],records:allRows}}
+function initDriveBackup(){
+ const scope='https://www.googleapis.com/auth/drive.file', key='car-maintenance-drive-v1';
+ const api='https://www.googleapis.com/drive/v3/files';
+ const uploadApi='https://www.googleapis.com/upload/drive/v3/files';
+ const clientId='794022496803-umjd0m5ksl1mtj9dpttc8km34dcj8s61.apps.googleusercontent.com';
+ const nodes={};for(const id of ['connect','now','disconnect','auto','status','last','open','account'])nodes[id]=el('drive-'+id);
+ let config={};try{config=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
+ let token='',expires=0,identity='',account='',requesting=false,uploading=false,gis=null,lastTry=0;
+ const persist=()=>{try{localStorage.setItem(key,JSON.stringify(config));return true}catch{return false}};
+ if(config.oauthClientId!==clientId){
+  config={oauthClientId:clientId,auto:false,device:config.device};
+  persist();
+ }
+ const status=message=>{nodes.status.textContent=message};
+ const authorized=()=>Boolean(token&&identity&&Date.now()<expires);
+ function render(){
+  nodes.connect.textContent=config.linked?'إعادة ربط حساب Google':'ربط حساب Google';
+  nodes.connect.disabled=requesting||uploading;
+  nodes.account.hidden=!config.email;
+  nodes.account.textContent=config.email?'حساب النسخ: '+config.email:'';
+  nodes.auto.disabled=!authorized()||uploading;
+  nodes.now.disabled=!authorized()||uploading||!storageReady||!navigator.onLine;
+  nodes.disconnect.hidden=!config.linked;nodes.disconnect.disabled=requesting||uploading;
+  nodes.auto.checked=Boolean(config.auto);
+  const last=config.last;
+  nodes.last.textContent=last?.time?'آخر نسخة: '+new Date(last.time).toLocaleString('ar-EG'):'لسه مفيش نسخة على درايف.';
+  nodes.open.hidden=!last?.id;
+  if(last?.id)nodes.open.href='https://drive.google.com/open?id='+encodeURIComponent(last.id);
+ }
+ function sdk(){
+  if(window.google?.accounts?.oauth2)return Promise.resolve(window.google.accounts.oauth2);
+  if(!gis){gis=new Promise((resolve,reject)=>{
+   let s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;
+   s.onload=()=>window.google?.accounts?.oauth2?resolve(window.google.accounts.oauth2):reject(Error('sdk'));
+   s.onerror=()=>{s.remove();reject(Error('sdk'))};document.head.append(s);
+  }).catch(error=>{gis=null;throw error})}
+  return gis;
+ }
+ async function request(url,options={}){
+  const reply=await fetch(url,{...options,cache:'no-store',signal:AbortSignal.timeout(25000),headers:{...options.headers,Authorization:'Bearer '+token}});
+  if(!reply.ok)throw Object.assign(Error('drive'),{status:reply.status});
+  return reply.json();
+ }
+ function due(){return config.last?.day!==localDate()||config.last?.identity!==identity}
+ async function backup(manual=false){
+  if(uploading||!authorized()||!storageReady||!navigator.onLine)return;
+  if(!manual&&(!config.auto||!due()||document.visibilityState!=='visible'||Date.now()-lastTry<60000))return;
+  lastTry=Date.now();
+  uploading=true;render();status('جاري رفع النسخة…');
+  try{
+   if(!config.device){config.device=crypto.randomUUID();if(!persist())throw Error('storage')}
+   const day=localDate();
+   const name='Car-maintenance-'+day+'-'+config.device.slice(0,8)+'.json';
+   const q=new URLSearchParams({q:"trashed = false and name = '"+name+"'",spaces:'drive',fields:'files(id,name,modifiedTime)',pageSize:'10'});
+   const {files}=await request(api+'?'+q);
+   const existing=files?.[0]?.id;
+   if(existing&&!manual){
+    config.last={id:existing,identity,day,time:Date.parse(files[0].modifiedTime)||Date.now()};persist();status('نسخة النهارده موجودة على درايف.');return;
+   }
+   const boundary='car_backup_'+crypto.randomUUID();
+   const fileData=JSON.stringify({...backupData(),exportedAt:new Date().toISOString()},null,2);
+   const body=new Blob(['--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n',JSON.stringify({name,mimeType:'application/json'}),'\r\n--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n',fileData,'\r\n--'+boundary+'--\r\n']);
+   const url=uploadApi+(existing?'/'+encodeURIComponent(existing):'')+'?uploadType=multipart&fields=id';
+   const uploaded=await request(url,{method:existing?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body});
+   if(!uploaded.id)throw Error('unverified');
+   config.last={id:uploaded.id,identity,day,time:Date.now()};persist();
+   status('النسخة اتحفظت على Google Drive.');
+  }catch(error){
+   if(error.status===401){token='';expires=0;status('إذن Google انتهى. اضغط «إعادة ربط حساب Google».')}
+   else if(error.status===403)status('Google رفض الرفع. اتأكد إن Drive API مفعّل وإن الحساب مسموح له.');
+   else status('النسخة ما اترفعتش. جرّب تاني لما النت يبقى متاح.');
+  }finally{uploading=false;render()}
+ }
+ nodes.connect.onclick=async ()=>{
+  if(requesting||uploading)return;
+  if(!navigator.onLine){status('اتصل بالإنترنت الأول.');return}
+  // If the library isn't ready, load it first and preserve a fresh user gesture for the popup.
+  if(!window.google?.accounts?.oauth2){
+   requesting=true;render();status('جاري تجهيز تسجيل الدخول…');
+   try{await sdk();status('Google جاهز. اضغط زر الربط مرة تانية.')}catch{status('ما قدرناش نفتح تسجيل دخول Google. جرّب تاني.')}
+   finally{requesting=false;render()}
+   return;
+  }
+  requesting=true;render();
+  const finish=message=>{requesting=false;status(message);render()};
+  try{
+   const oauth=window.google.accounts.oauth2;
+   const client=oauth.initTokenClient({client_id:clientId,scope,include_granted_scopes:false,
+    error_callback:()=>finish('نافذة Google اتقفلت أو ما فتحتش. جرّب تاني.'),
+    callback:async response=>{
+     if(response.error||!response.access_token||!oauth.hasGrantedAllScopes(response,scope)){finish('الربط ما تمّش. لازم توافق على إذن ملفات النسخ الاحتياطي.');return}
+     token=response.access_token;expires=Date.now()+Math.max(0,Number(response.expires_in)-45)*1000;
+     try{
+      const {user}=await request('https://www.googleapis.com/drive/v3/about?fields=user(permissionId,emailAddress)');
+      if(!user?.permissionId)throw Error('account');
+      identity=user.permissionId;account=user.emailAddress||'';
+      const sameAccount=config.linked&&config.identity===identity;
+      if(!sameAccount){config.auto=false;delete config.last}
+      config.linked=true;config.email=account;config.identity=identity;persist();
+      lastTry=0;finish('اتربط حساب Google. اضغط «اعمل نسخة الآن» أو فعّل النسخ التلقائي.');
+      if(sameAccount)void backup();
+     }catch{token='';identity='';expires=0;finish('ما قدرناش نتحقق من حساب Drive. اتأكد إن Google Drive API مفعّل.')}
+    }});
+   client.requestAccessToken({prompt:'select_account'});
+  }catch{finish('ما قدرناش نفتح نافذة Google. جرّب تاني.')}
+ };
+ nodes.now.onclick=()=>void backup(true);
+ nodes.auto.onchange=()=>{if(!authorized()){render();return}config.auto=nodes.auto.checked;persist();if(config.auto){lastTry=0;void backup()}};
+ nodes.disconnect.onclick=()=>{
+  config.linked=false;config.auto=false;delete config.email;delete config.identity;delete config.last;persist();token='';identity='';account='';expires=0;
+  status('اتوقف الربط على الجهاز ده. النسخ اللي على درايف لسه موجودة.');render();
+ };
+ function tick(){
+  if(config.linked&&token&&!authorized()&&!requesting&&!uploading){
+   token='';status('إذن Google انتهى. اضغط «إعادة ربط حساب Google».');
+  }
+  render();void backup();
+ }
+ if(config.linked)status('أعد الربط لتجديد إذن Google على الجهاز ده.');
+ if(navigator.onLine)void sdk().catch(()=>{});
+ document.addEventListener('visibilitychange',tick);window.addEventListener('online',tick);window.addEventListener('offline',render);setInterval(tick,30000);render();
+}
+initDriveBackup();
