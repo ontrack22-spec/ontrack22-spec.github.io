@@ -28,7 +28,7 @@ function matchingCatalogSchedules(brand,model){
 }
 function researchURL(brand,model){
  const url=new URL('./',location.href);
- url.searchParams.set('v','54');
+ url.searchParams.set('v','55');
  const target=new URLSearchParams();
  if(brand)target.set('make',brand);
  if(model)target.set('model',model);
@@ -75,7 +75,16 @@ function drawCatalog(){
    row.append(title,modelBadge(brand,label,matches),actions);li.append(row);
   }else{
    const entry=button('','catalog-brand',()=>setCatalogBrand(label));
-   entry.append(vehicleBrandIcon(label),p('strong',label),p('small',fmt.format(modelsForBrand(label).length)+' موديل'));
+   const models=modelsForBrand(label),total=models.length;
+   const refs=catalogRefs?.filter(ref=>scheduleMatches(label,ref.make));
+   const missing=refs?models.filter(model=>!refs.some(ref=>scheduleMatches(model,ref.model))).length:null;
+   const count=p('small','','catalog-brand-count'),ratio=p('bdi','');
+   ratio.dir='ltr';
+   ratio.append(p('span',fmt.format(total)),document.createTextNode('/'),p('span',missing===null?'—':fmt.format(missing),missing===null?'':'catalog-brand-count-missing'));
+   const countDescription=fmt.format(total)+' موديل، '+(missing===null?'عدد الموديلات من غير جدول مش متاح':fmt.format(missing)+' من غير جدول صيانة موثّق');
+   count.title=countDescription;count.setAttribute('aria-hidden','true');count.append(ratio);
+   entry.setAttribute('aria-label',label+'، '+countDescription);
+   entry.append(vehicleBrandIcon(label),p('strong',label),count);
    const research=button('نسخ لينك AI','light catalog-brand-research',()=>void copyCatalogLink(label));
    research.setAttribute('aria-label','نسخ لينك AI لكل موديلات '+label);
    li.className='catalog-brand-row';li.append(entry,research);

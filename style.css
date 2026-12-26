@@ -335,6 +335,8 @@ button.vehicle-icon:hover{filter:brightness(1.06)}
 .catalog-brand .brand-tile-logo{flex:none;margin:0}
 .catalog-brand strong,.catalog-model strong{flex:1}
 .catalog-brand small,.catalog-badge{font-size:.72rem;font-weight:650;color:#48645f}
+.catalog-brand-count{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.catalog-brand-count-missing{color:#b21d2c;font-weight:800}
 .catalog-model{flex-wrap:wrap}
 .catalog-badge{padding:3px 6px;border-radius:8px;background:#e8eeec}
 .catalog-badge-eg{background:#dcefe4;color:#18513b}
