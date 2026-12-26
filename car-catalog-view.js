@@ -10,11 +10,14 @@ catalogTrigger.addEventListener('click',()=>{
  tapLast=now;
  if(++tapCount===5){tapCount=0;location.hash='catalog'}
 });
-function setCatalogBrand(brand,model=null,forResearch=false){
+function setCatalogBrand(brand,model=null){
  catalogBrand=brand;catalogModel=model;
  el('catalog-share-box').hidden=true;
+ const batch=el('catalog-batch-research');
+ batch.hidden=!!model;
+ batch.textContent=brand?'نسخ لينك AI لكل موديلات الماركة':'نسخ لينك AI لكل الكتالوج';
  catalogTitle.textContent=model?[brand,model].join(' · '):brand?('موديلات '+brand):'كتالوج السيارات';
- el('catalog-intro').textContent=model?'الموديل المطلوب البحث عن جدول صيانته.':forResearch?'اختار الموديل واضغط «نسخ لينك البحث» وابعت اللينك في الشات.':brand?'حالة الجدول بتوضح لو فيه مرجع للموديل؛ اتأكد من النسخة والسوق قبل استخدامه.':'اختار الماركة عشان تشوف كل الموديلات اللي في البرنامج.';
+ el('catalog-intro').textContent=model?'الموديل المطلوب البحث عن جدول صيانته.':brand?'حالة الجدول بتوضح لو فيه مرجع للموديل؛ اتأكد من النسخة والسوق قبل استخدامه.':'اختار الماركة عشان تشوف كل الموديلات اللي في البرنامج.';
  el('catalog-back').textContent=model?'كل موديلات الماركة':brand?'رجوع للماركات':'رجوع للسيارات';
  el('catalog-search-label').textContent=brand?'ابحث عن موديل':'ابحث عن ماركة';
  catalogInput.value='';catalogInput.closest('label').hidden=!!model;
@@ -25,15 +28,24 @@ function matchingCatalogSchedules(brand,model){
 }
 function researchURL(brand,model){
  const url=new URL('./',location.href);
- url.searchParams.set('v','49');
- url.hash='catalog?'+new URLSearchParams({make:brand,model}).toString();
+ url.searchParams.set('v','54');
+ const target=new URLSearchParams();
+ if(brand)target.set('make',brand);
+ if(model)target.set('model',model);
+ else{
+  url.searchParams.set('ai','maintenance-batch');
+  if(brand)url.searchParams.set('make',brand);
+ }
+ url.hash='catalog'+(target.size?'?'+target.toString():'');
  return url.href;
 }
 async function copyCatalogLink(brand,model){
  const url=researchURL(brand,model), input=el('catalog-share-link'),status=el('catalog-share-status');
- input.value=url;el('catalog-share-box').hidden=false;
+ input.value=url;
+ el('catalog-share-label').textContent=model?'لينك البحث عن جدول الموديل':brand?'لينك AI لكل موديلات '+brand:'لينك AI لكل موديلات الكتالوج';
+ el('catalog-share-box').hidden=false;
  status.textContent='';
- try{await navigator.clipboard.writeText(url);status.textContent='اتنسخ اللينك. ابعته في الشات عشان تطلب البحث.'}
+ try{await navigator.clipboard.writeText(url);status.textContent=model?'اتنسخ اللينك. ابعته في الشات عشان تطلب البحث.':'اتنسخ لينك الدفعة. ابعته في الشات للبحث عن الموديلات مع بعض.'}
  catch{input.focus({preventScroll:true});input.select();status.textContent='النسخ التلقائي مش متاح. انسخ اللينك من الخانة دي.'}
  el('catalog-share-box').scrollIntoView({block:'nearest'});
 }
@@ -64,8 +76,8 @@ function drawCatalog(){
   }else{
    const entry=button('','catalog-brand',()=>setCatalogBrand(label));
    entry.append(vehicleBrandIcon(label),p('strong',label),p('small',fmt.format(modelsForBrand(label).length)+' موديل'));
-   const research=button('لينك بحث','light catalog-brand-research',()=>setCatalogBrand(label,null,true));
-   research.setAttribute('aria-label','لينك بحث لموديلات '+label);
+   const research=button('نسخ لينك AI','light catalog-brand-research',()=>void copyCatalogLink(label));
+   research.setAttribute('aria-label','نسخ لينك AI لكل موديلات '+label);
    li.className='catalog-brand-row';li.append(entry,research);
   }
   return li;
@@ -77,11 +89,14 @@ function drawCatalog(){
 function catalogNavigation(){
  tapCount=0;
  const ticket=++catalogRequest;
- if(location.hash!=='#catalog'&&!location.hash.startsWith('#catalog?'))return;
- const params=new URLSearchParams(location.hash.split('?')[1]??'');
+ const query=new URLSearchParams(location.search);
+ const fromBatchQuery=!location.hash&&query.get('ai')==='maintenance-batch';
+ if(!fromBatchQuery&&location.hash!=='#catalog'&&!location.hash.startsWith('#catalog?'))return;
+ const params=fromBatchQuery?query:new URLSearchParams(location.hash.split('?')[1]??'');
  const make=params.get('make'),model=params.get('model');
- const valid=make&&model&&make.length<=80&&model.length<=100&&modelsForBrand(make).includes(model);
- if(valid)setCatalogBrand(make,model);else setCatalogBrand(null);
+ const validMake=make&&make.length<=80&&(carTypeOptions.includes(make)||modelsForBrand(make).length>0);
+ const validModel=validMake&&model&&model.length<=100&&modelsForBrand(make).includes(model);
+ if(validMake)setCatalogBrand(make,validModel?model:null);else setCatalogBrand(null);
  void fetchCarTypes().then(()=>{if(ticket===catalogRequest){catalogBrandsReady=true;drawCatalog()}});
  void readScheduleJson('index.json').then(index=>{
   if(ticket!==catalogRequest)return;
@@ -90,6 +105,7 @@ function catalogNavigation(){
  }).catch(()=>{if(ticket===catalogRequest){catalogRefs=null;drawCatalog()}});
 }
 el('catalog-back').addEventListener('click',()=>{if(catalogModel)setCatalogBrand(catalogBrand);else if(catalogBrand)setCatalogBrand(null);else location.hash='cars'});
+el('catalog-batch-research').addEventListener('click',()=>void copyCatalogLink(catalogBrand));
 catalogInput.addEventListener('input',drawCatalog);
 window.addEventListener('hashchange',catalogNavigation);
 catalogNavigation();
