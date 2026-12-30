@@ -373,10 +373,33 @@ function renderCars(){
  el('active-car-icon').replaceChildren(vehicleBrandIcon(homeCar?.type??''));
  el('active-car-icon').disabled=!homeCar;
 }
+// In-page confirmation; unlike window.confirm this has no browser origin heading.
+let vehicleRemovalDialog=null;
+function confirmVehicleRemoval(label){
+ if(!vehicleRemovalDialog){
+  const d=document.createElement('dialog');d.className='vehicle-delete-dialog';
+  d.setAttribute('aria-labelledby','vehicle-delete-title');d.setAttribute('aria-describedby','vehicle-delete-description');
+  const icon=p('div','','vehicle-delete-icon');icon.setAttribute('aria-hidden','true');
+  icon.innerHTML='<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3m3 0-1 14H7L6 7m4 4v6m4-6v6"/></svg>';
+  const title=p('h2','مسح العربية','vehicle-delete-title');title.id='vehicle-delete-title';
+  const desc=p('p','','vehicle-delete-description');desc.id='vehicle-delete-description';
+  const actions=p('div','','vehicle-delete-actions');
+  const cancel=button('إلغاء','light',()=>d.close('cancel'));cancel.autofocus=true;
+  const accept=button('مسح نهائي','danger',()=>d.close('delete'));
+  actions.append(cancel,accept);d.append(icon,title,desc,actions);document.body.append(d);vehicleRemovalDialog=d;
+ }
+ const d=vehicleRemovalDialog;if(d.open)return Promise.resolve(false);
+ d.querySelector('#vehicle-delete-description').textContent='هتتمسح بيانات '+label+' وكل سجلات صيانتها من المتصفح نهائيًا. مش هتقدر ترجعها إلا من نسخة احتياطية.';
+ d.returnValue='';
+ return new Promise(resolve=>{
+  d.addEventListener('close',()=>resolve(d.returnValue==='delete'),{once:true});
+  d.showModal();
+ });
+}
 async function deleteVehicle(car){
  if(busy||!storageReady)return;
  const label=[car.type,car.model].filter(Boolean).join(' ')||car.name||'العربية';
- if(!confirm('مسح '+label+' نهائيًا؟ هتتمسح بيانات العربية وكل سجلات صيانتها من التخزين المحلي. مش هتقدر ترجعها إلا من نسخة احتياطية.'))return;
+ if(!await confirmVehicleRemoval(label))return;
  busy=true;
  try{
   await new Promise((resolve,reject)=>{
