@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "id": "alfa-romeo-4c-international",
+  "make": "ألفا روميو",
+  "model": "4C",
+  "scope": {
+    "market": "INT",
+    "variant": "1750 Turbo Petrol، دليل 2013",
+    "year": null,
+    "engine": null,
+    "transmission": null
+  },
+  "source": {
+    "type": "manufacturer",
+    "publisher": "Alfa Romeo / Fiat eLum",
+    "url": "https://aftersales.fiat.com/eLumData/EN/83/643_4C/83_643_4C_604.38.558_EN_02_10.13_L_LG/83_643_4C_604.38.558_EN_02_10.13_L_LG.pdf",
+    "page": 138,
+    "pages": [
+      138,
+      139,
+      140
+    ]
+  },
+  "coverage": "published_matrix_extract",
+  "verified_on": "2026-12-30",
+  "auto_apply": false,
+  "distance_unit": "km",
+  "trigger": "whichever_first",
+  "format": "checkpoint_matrix",
+  "checkpoints": [
+    {
+      "distance": 20000,
+      "months": 12
+    },
+    {
+      "distance": 40000,
+      "months": 24
+    },
+    {
+      "distance": 60000,
+      "months": 36
+    },
+    {
+      "distance": 80000,
+      "months": 48
+    },
+    {
+      "distance": 100000,
+      "months": 60
+    },
+    {
+      "distance": 120000,
+      "months": 72
+    }
+  ],
+  "items": [
+    {
+      "item": "brake_pads",
+      "label": "تيل الفرامل الأمامي والخلفي",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "item": "tires",
+      "label": "حالة الإطارات وضغطها",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "item": "fluid_levels",
+      "label": "مستويات السوائل",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "item": "spark_plugs",
+      "label": "البوجيهات",
+      "actions": {
+        "replace": [
+          2,
+          5
+        ]
+      }
+    },
+    {
+      "item": "air_filter",
+      "label": "فلتر هواء المحرك",
+      "actions": {
+        "replace": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "item": "timing_belt",
+      "label": "سير التوقيت والملحقات",
+      "actions": {
+        "replace": [
+          4
+        ]
+      },
+      "condition": "سير التوقيت كل 5 سنوات أو 4 في الاستخدام الشاق."
+    },
+    {
+      "item": "brake_fluid",
+      "label": "سائل الفرامل",
+      "actions": {
+        "replace": [
+          1,
+          3,
+          5
+        ]
+      },
+      "condition": "أو كل 24 شهرًا."
+    }
+  ],
+  "notes_ar": [
+    "زيت المحرك والفلتر حسب مؤشر السيارة أو كل 12 شهرًا. جدول 1750 بنزين فقط.",
+    "مرجع دولي للنسخة المحددة وليس جدولًا مصريًا موثقًا؛ لا يطبق تلقائيًا في مصر."
+  ]
+}

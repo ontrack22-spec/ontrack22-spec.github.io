@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "id": "alfa-romeo-stelvio-international",
+  "make": "ألفا روميو",
+  "model": "Stelvio",
+  "scope": {
+    "market": "INT",
+    "variant": "2.0 T4 MAir بنزين، دليل 2019",
+    "year": null,
+    "engine": null,
+    "transmission": null
+  },
+  "source": {
+    "type": "manufacturer",
+    "publisher": "Alfa Romeo / Fiat eLum",
+    "url": "https://aftersales.fiat.com/eLumData/EN/83/630_STELVIO/83_630_STELVIO_603.93.593_EN_01_11.19_L_LG%23AP_603.93.593_01_11.19/83_630_STELVIO_603.93.593_EN_01_11.19_L_LG%23AP_603.93.593_01_11.19.pdf",
+    "page": 247,
+    "pages": [
+      247,
+      248,
+      249
+    ]
+  },
+  "coverage": "published_matrix_extract",
+  "verified_on": "2026-12-30",
+  "auto_apply": false,
+  "distance_unit": "km",
+  "trigger": "whichever_first",
+  "format": "checkpoint_matrix",
+  "checkpoints": [
+    {
+      "distance": 15000,
+      "months": 12
+    },
+    {
+      "distance": 30000,
+      "months": 24
+    },
+    {
+      "distance": 45000,
+      "months": 36
+    },
+    {
+      "distance": 60000,
+      "months": 48
+    },
+    {
+      "distance": 75000,
+      "months": 60
+    },
+    {
+      "distance": 90000,
+      "months": 72
+    },
+    {
+      "distance": 105000,
+      "months": 84
+    },
+    {
+      "distance": 120000,
+      "months": 96
+    },
+    {
+      "distance": 135000,
+      "months": 108
+    },
+    {
+      "distance": 150000,
+      "months": 120
+    }
+  ],
+  "items": [
+    {
+      "item": "brake_pads",
+      "label": "تيل الفرامل الأمامي والخلفي",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      }
+    },
+    {
+      "item": "tires",
+      "label": "حالة الإطارات وضغطها",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      }
+    },
+    {
+      "item": "fluid_levels",
+      "label": "مستويات السوائل",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      }
+    },
+    {
+      "item": "transfer_oil",
+      "label": "زيت علبة التحويل",
+      "actions": {
+        "replace": [
+          7
+        ]
+      },
+      "condition": "نسخ الدفع الكلي AWD فقط."
+    },
+    {
+      "item": "spark_plugs",
+      "label": "البوجيهات",
+      "actions": {
+        "replace": [
+          3,
+          7
+        ]
+      }
+    },
+    {
+      "item": "air_filter",
+      "label": "فلتر هواء المحرك",
+      "actions": {
+        "replace": [
+          2,
+          5,
+          8
+        ]
+      },
+      "condition": "يُستبدل كل 15 ألف كم في الأتربة وفق الدليل."
+    },
+    {
+      "item": "cabin_filter",
+      "label": "فلتر المقصورة",
+      "actions": {
+        "replace": [
+          1,
+          3,
+          5,
+          7,
+          9
+        ]
+      },
+      "condition": "يوصي الدليل بفترات أقصر في الأتربة."
+    },
+    {
+      "item": "accessory_belt",
+      "label": "فحص سير الملحقات",
+      "actions": {
+        "inspect": [
+          1,
+          5,
+          9
+        ]
+      }
+    }
+  ],
+  "notes_ar": [
+    "زيت المحرك والفلتر حسب مؤشر الصيانة وبحد أقصى سنة؛ سائل الفرامل كل سنتين.",
+    "سير الملحقات: حد أقصى 60 ألف كم أو 4 سنوات، وفي الاستخدام الشاق 30 ألف أو سنتان. لا ينطبق الجدول على الديزل.",
+    "مرجع دولي للنسخة المحددة وليس جدولًا مصريًا موثقًا؛ لا يطبق تلقائيًا في مصر."
+  ]
+}

@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "id": "alfa-romeo-giulietta-international",
+  "make": "ألفا روميو",
+  "model": "Giulietta",
+  "scope": {
+    "market": "INT",
+    "variant": "دليل 2019؛ بنزين 1.4 Turbo/MultiAir",
+    "year": null,
+    "engine": null,
+    "transmission": null
+  },
+  "source": {
+    "type": "manufacturer",
+    "publisher": "Alfa Romeo / Fiat eLum",
+    "url": "https://aftersales.fiat.com/eLumData/SA/83/191_GIULIETTA/83_191_GIULIETTA_603.93.547_SA_01_01.19_L_LG/83_191_GIULIETTA_603.93.547_SA_01_01.19_L_LG.pdf",
+    "page": 127,
+    "pages": [
+      127,
+      128,
+      129,
+      130
+    ]
+  },
+  "coverage": "published_matrix_extract",
+  "verified_on": "2026-12-30",
+  "auto_apply": false,
+  "distance_unit": "km",
+  "trigger": "whichever_first",
+  "format": "checkpoint_matrix",
+  "checkpoints": [
+    {
+      "distance": 10000,
+      "months": 12
+    },
+    {
+      "distance": 20000,
+      "months": 24
+    },
+    {
+      "distance": 30000,
+      "months": 36
+    },
+    {
+      "distance": 40000,
+      "months": 48
+    },
+    {
+      "distance": 50000,
+      "months": 60
+    },
+    {
+      "distance": 60000,
+      "months": 72
+    },
+    {
+      "distance": 70000,
+      "months": 84
+    },
+    {
+      "distance": 80000,
+      "months": 96
+    },
+    {
+      "distance": 90000,
+      "months": 108
+    },
+    {
+      "distance": 100000,
+      "months": 120
+    }
+  ],
+  "items": [
+    {
+      "item": "brake_pads",
+      "label": "تيل الفرامل الأمامي والخلفي",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      }
+    },
+    {
+      "item": "tires",
+      "label": "حالة الإطارات وضغطها",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      }
+    },
+    {
+      "item": "fluid_levels",
+      "label": "مستويات السوائل",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      }
+    },
+    {
+      "item": "engine_oil",
+      "label": "زيت المحرك والفلتر",
+      "actions": {
+        "replace": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      }
+    },
+    {
+      "item": "spark_plugs",
+      "label": "البوجيهات",
+      "actions": {
+        "replace": [
+          2,
+          5,
+          8
+        ]
+      }
+    },
+    {
+      "item": "air_filter",
+      "label": "فلتر هواء المحرك",
+      "actions": {
+        "replace": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      }
+    },
+    {
+      "item": "cabin_filter",
+      "label": "فلتر المقصورة",
+      "actions": {
+        "replace": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      }
+    }
+  ],
+  "notes_ar": [
+    "سائل الفرامل سنويًا بغض النظر عن المسافة. سير التوقيت/الملحقات: حتى 60 ألف كم أو 4 سنوات.",
+    "تحقق من المحرك قبل الاستخدام؛ الجدول المنشور ليس خاصًا بمصر.",
+    "مرجع دولي للنسخة المحددة وليس جدولًا مصريًا موثقًا؛ لا يطبق تلقائيًا في مصر."
+  ]
+}

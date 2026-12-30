@@ -4,10 +4,10 @@
   "catalog_source": "../car-models.js",
   "catalog_models": 1112,
   "catalog_makes": 85,
-  "models_with_any_reference": 90,
+  "models_with_any_reference": 102,
   "models_with_egypt_reference": 41,
-  "schedule_documents": 121,
-  "unverified_model_count": 1022,
+  "schedule_documents": 133,
+  "unverified_model_count": 1010,
   "default_for_unlisted_catalog_models": "not_verified",
   "schedules": [
     {
@@ -1098,6 +1098,114 @@
       "variant": "11 BEV · سنغافورة",
       "source_type": "manufacturer",
       "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "ألفا روميو",
+      "model": "Giulia",
+      "path": "alfa-romeo/giulia-international.json",
+      "market": "INT",
+      "variant": "2.0 T4 MAir بنزين، دليل 2021",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "ألفا روميو",
+      "model": "Stelvio",
+      "path": "alfa-romeo/stelvio-international.json",
+      "market": "INT",
+      "variant": "2.0 T4 MAir بنزين، دليل 2019",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "ألفا روميو",
+      "model": "Tonale",
+      "path": "alfa-romeo/tonale-international.json",
+      "market": "INT",
+      "variant": "1.5 Mild Hybrid، دليل 2022",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "ألفا روميو",
+      "model": "Giulietta",
+      "path": "alfa-romeo/giulietta-international.json",
+      "market": "INT",
+      "variant": "دليل 2019؛ بنزين 1.4 Turbo/MultiAir",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "ألفا روميو",
+      "model": "MiTo",
+      "path": "alfa-romeo/mito-international.json",
+      "market": "INT",
+      "variant": "نسخ البنزين، دليل 2009",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "ألفا روميو",
+      "model": "4C",
+      "path": "alfa-romeo/4c-international.json",
+      "market": "INT",
+      "variant": "1750 Turbo Petrol، دليل 2013",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "ألفا روميو",
+      "model": "156",
+      "path": "alfa-romeo/156-international.json",
+      "market": "INT",
+      "variant": "دليل 2004؛ البنزين T.Spark 16V / JTS / V6 وفق البنود",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "ألفا روميو",
+      "model": "159",
+      "path": "alfa-romeo/159-international.json",
+      "market": "INT",
+      "variant": "1.8 بنزين، دليل 2008",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "ألفا روميو",
+      "model": "147",
+      "path": "alfa-romeo/147-international.json",
+      "market": "INT",
+      "variant": "T.Spark بنزين، دليل 2008",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "ألفا روميو",
+      "model": "166",
+      "path": "alfa-romeo/166-international.json",
+      "market": "INT",
+      "variant": "دليل 2006، بنزين",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "ألفا روميو",
+      "model": "Brera",
+      "path": "alfa-romeo/brera-international.json",
+      "market": "INT",
+      "variant": "3.2 JTS / 2.2 JTS Selespeed، دليل 2010",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "ألفا روميو",
+      "model": "GT",
+      "path": "alfa-romeo/gt-international.json",
+      "market": "INT",
+      "variant": "دليل 2006 الألماني، بنزين",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
     }
   ],
   "review_notes": [
@@ -1550,6 +1658,30 @@
       "status": "not_verified",
       "source_url": "https://avatr.sg/services/",
       "note": "لم يتحقق جدول مطابق لـ 06؛ 06T موديل مختلف."
+    },
+    {
+      "make": "ألفا روميو",
+      "model": "Junior",
+      "market": "EG",
+      "status": "not_verified",
+      "source_url": "https://www.alfaromeo.com.au/content/dam/alfa/au/pdf/manual/junior/alfa-romeo-junior-series0-owners-manual-australia-jul2025.pdf",
+      "note": "دليل أستراليا يحيل إلى الوكيل للجدول التفصيلي؛ لم يثبت جدول مصر."
+    },
+    {
+      "make": "ألفا روميو",
+      "model": "8C",
+      "market": "EG",
+      "status": "not_verified",
+      "source_url": "https://www.alfaromeo.com/",
+      "note": "لم يتحقق جدول تفصيلي مطابق من مصدر مصنع موثوق."
+    },
+    {
+      "make": "ألفا روميو",
+      "model": "Spider",
+      "market": "EG",
+      "status": "not_verified",
+      "source_url": "https://aftersales.fiat.com/eLumData/EN/83/177_BRERASPIDER/83_177_BRERASPIDER_604.38.106_EN_03_04.10_L_LB/83_177_BRERASPIDER_604.38.106_EN_03_04.10_L_LB.pdf",
+      "note": "دليل Brera لا يكفي لاعتماد جدول Spider؛ يلزم دليل مستقل."
     }
   ]
 }

@@ -1,0 +1,214 @@
+{
+  "schema_version": 1,
+  "id": "alfa-romeo-156-international",
+  "make": "ألفا روميو",
+  "model": "156",
+  "scope": {
+    "market": "INT",
+    "variant": "دليل 2004؛ البنزين T.Spark 16V / JTS / V6 وفق البنود",
+    "year": null,
+    "engine": null,
+    "transmission": null
+  },
+  "source": {
+    "type": "manufacturer",
+    "publisher": "Alfa Romeo / Fiat eLum",
+    "url": "https://aftersales.fiat.com/eLumData/EN/83/116_156/83_116_156_604.31.326_EN_05_09.04_L_LG/83_116_156_604.31.326_EN_05_09.04_L_LG.pdf",
+    "page": 251,
+    "pages": [
+      251,
+      252
+    ]
+  },
+  "coverage": "published_matrix_extract",
+  "verified_on": "2026-12-30",
+  "auto_apply": false,
+  "distance_unit": "km",
+  "trigger": "whichever_first",
+  "format": "checkpoint_matrix",
+  "checkpoints": [
+    {
+      "distance": 20000,
+      "months": null
+    },
+    {
+      "distance": 40000,
+      "months": null
+    },
+    {
+      "distance": 60000,
+      "months": null
+    },
+    {
+      "distance": 80000,
+      "months": null
+    },
+    {
+      "distance": 100000,
+      "months": null
+    },
+    {
+      "distance": 120000,
+      "months": null
+    },
+    {
+      "distance": 140000,
+      "months": null
+    },
+    {
+      "distance": 160000,
+      "months": null
+    },
+    {
+      "distance": 180000,
+      "months": null
+    }
+  ],
+  "items": [
+    {
+      "item": "brake_pads",
+      "label": "تيل الفرامل الأمامي",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      }
+    },
+    {
+      "item": "tires",
+      "label": "حالة الإطارات وضغطها",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      }
+    },
+    {
+      "item": "fluid_levels",
+      "label": "مستويات السوائل",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      }
+    },
+    {
+      "item": "engine_oil",
+      "label": "زيت المحرك والفلتر",
+      "actions": {
+        "replace": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      }
+    },
+    {
+      "item": "air_filter",
+      "label": "فلتر هواء المحرك",
+      "actions": {
+        "replace": [
+          1,
+          3,
+          5,
+          7
+        ]
+      },
+      "condition": "نسخ البنزين."
+    },
+    {
+      "item": "timing_belt",
+      "label": "سير التوقيت والملحقات",
+      "actions": {
+        "replace": [
+          5
+        ]
+      },
+      "condition": "أو كل 5 سنوات، 3 سنوات في الظروف الشاقة."
+    },
+    {
+      "item": "spark_plugs",
+      "label": "البوجيهات",
+      "actions": {
+        "replace": [
+          4
+        ]
+      }
+    },
+    {
+      "item": "brake_fluid",
+      "label": "سائل الفرامل",
+      "actions": {
+        "replace": [
+          2,
+          5,
+          8
+        ]
+      },
+      "condition": "أو كل سنتين."
+    },
+    {
+      "item": "cabin_filter",
+      "label": "فلتر المقصورة",
+      "actions": {
+        "replace": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      }
+    },
+    {
+      "item": "rear_brake_pads",
+      "label": "تيل الفرامل الخلفي",
+      "actions": {
+        "inspect": [
+          1,
+          3,
+          5,
+          7
+        ]
+      }
+    }
+  ],
+  "notes_ar": [
+    "الدليل قديم ومقيد بالنسخ المحددة؛ تختلف بنود الديزل وSelespeed.",
+    "مرجع دولي للنسخة المحددة وليس جدولًا مصريًا موثقًا؛ لا يطبق تلقائيًا في مصر."
+  ]
+}
