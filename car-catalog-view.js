@@ -2,6 +2,11 @@
 /* Read-only catalog, independent of the list of vehicles saved by the user. */
 const catalogTrigger=el('cars-catalog-trigger'), catalogResults=el('catalog-results'), catalogInput=el('catalog-search');
 const catalogTitle=el('catalog-title'), catalogStatus=el('catalog-status');
+const catalogQuery=new URLSearchParams(location.search);
+const catalogDeveloperMode=catalogQuery.get('ai')==='maintenance-batch'||catalogQuery.get('developer')==='1';
+const publicCatalogOpen=el('public-catalog-open');
+publicCatalogOpen.addEventListener('click',()=>{location.hash='catalog'});
+el('catalog-batch-research').parentElement.hidden=!catalogDeveloperMode;
 let tapCount=0,tapStart=0,tapLast=0,catalogBrand=null,catalogModel=null,catalogRefs=null,catalogBrandsReady=false,catalogRequest=0;
 catalogTrigger.addEventListener('click',()=>{
  if(location.hash!=='#cars')return;
@@ -14,10 +19,10 @@ function setCatalogBrand(brand,model=null){
  catalogBrand=brand;catalogModel=model;
  el('catalog-share-box').hidden=true;
  const batch=el('catalog-batch-research');
- batch.hidden=!!model;
+ batch.hidden=!catalogDeveloperMode||!!model;
  batch.textContent=brand?'نسخ لينك AI لكل موديلات الماركة':'نسخ لينك AI لكل الكتالوج';
  catalogTitle.textContent=model?[brand,model].join(' · '):brand?('موديلات '+brand):'كتالوج السيارات';
- el('catalog-intro').textContent=model?'الموديل المطلوب البحث عن جدول صيانته.':brand?'حالة الجدول بتوضح لو فيه مرجع للموديل؛ اتأكد من النسخة والسوق قبل استخدامه.':'اختار الماركة عشان تشوف كل الموديلات اللي في البرنامج.';
+ el('catalog-intro').textContent=catalogDeveloperMode?(model?'الموديل المطلوب البحث عن جدول صيانته.':brand?'حالة الجدول بتوضح لو فيه مرجع للموديل؛ اتأكد من النسخة والسوق قبل استخدامه.':'اختار الماركة عشان تشوف كل الموديلات اللي في البرنامج.'):(brand?'اختار موديل العربية وشوف جدول الصيانة المتاح.':'اختار ماركة عربيتك علشان تشوف الموديلات وجداول الصيانة.');
  el('catalog-back').textContent=model?'كل موديلات الماركة':brand?'رجوع للماركات':'رجوع للسيارات';
  el('catalog-search-label').textContent=brand?'ابحث عن موديل':'ابحث عن ماركة';
  catalogInput.value='';catalogInput.closest('label').hidden=!!model;
@@ -66,7 +71,7 @@ function drawCatalog(){
    const actions=p('div','','catalog-row-actions');
    const research=button('نسخ لينك البحث','light',()=>copyCatalogLink(brand,label));
    research.setAttribute('aria-label','نسخ لينك البحث عن '+label);
-   actions.append(research);
+   if(catalogDeveloperMode)actions.append(research);
    if(matches.length){
     const open=button('افتح الجدول','',()=>void openSchedule({type:brand,model:label}));
     open.setAttribute('aria-label','افتح جدول '+label);
@@ -84,10 +89,10 @@ function drawCatalog(){
    const countDescription=fmt.format(total)+' موديل، '+(missing===null?'عدد الموديلات من غير جدول مش متاح':fmt.format(missing)+' من غير جدول صيانة موثّق');
    count.title=countDescription;count.setAttribute('aria-hidden','true');count.append(ratio);
    entry.setAttribute('aria-label',label+'، '+countDescription);
-   entry.append(vehicleBrandIcon(label),p('strong',label),count);
+   entry.append(vehicleBrandIcon(label),p('strong',label),catalogDeveloperMode?count:p('small',fmt.format(total)+' موديل','catalog-brand-count'));
    const research=button('نسخ لينك AI','light catalog-brand-research',()=>void copyCatalogLink(label));
    research.setAttribute('aria-label','نسخ لينك AI لكل موديلات '+label);
-   li.className='catalog-brand-row';li.append(entry,research);
+   li.className='catalog-brand-row';li.append(entry);if(catalogDeveloperMode)li.append(research);
   }
   return li;
  });
