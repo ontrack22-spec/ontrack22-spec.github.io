@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "id": "avatr-07-sg-bev",
+  "make": "أفاتر",
+  "model": "07",
+  "scope": {
+    "market": "SG",
+    "variant": "07 BEV سنغافورة؛ زيت المحرك الأمامي لفئة 4WD فقط",
+    "year": null,
+    "engine": "BEV",
+    "transmission": null
+  },
+  "source": {
+    "type": "manufacturer",
+    "publisher": "AVATR Singapore",
+    "url": "https://avatr.sg/wp-content/uploads/2026/04/Owners-Manual-for-AVATR-07-20260122.pdf",
+    "page": 66
+  },
+  "coverage": "published_matrix_extract",
+  "verified_on": "2026-12-30",
+  "auto_apply": false,
+  "distance_unit": "km",
+  "trigger": "whichever_first",
+  "format": "checkpoint_matrix",
+  "checkpoints": [
+    {
+      "distance": 20000,
+      "months": 12
+    },
+    {
+      "distance": 40000,
+      "months": 24
+    },
+    {
+      "distance": 60000,
+      "months": 36
+    },
+    {
+      "distance": 80000,
+      "months": 48
+    },
+    {
+      "distance": 100000,
+      "months": 60
+    },
+    {
+      "distance": 120000,
+      "months": 72
+    }
+  ],
+  "items": [
+    {
+      "item": "standard_inspection",
+      "label": "فحص أفاتر القياسي",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "item": "brake_fluid",
+      "label": "سائل الفرامل",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          3,
+          4
+        ],
+        "replace": [
+          2,
+          5
+        ]
+      }
+    },
+    {
+      "item": "front_drive_oil",
+      "label": "زيت وحدة الدفع الكهربائي الأمامية",
+      "actions": {
+        "replace": [
+          2,
+          5
+        ]
+      },
+      "condition": "للدفع الرباعي 4WD فقط."
+    },
+    {
+      "item": "rear_drive_oil",
+      "label": "زيت وحدة الدفع الكهربائي الخلفية",
+      "actions": {
+        "replace": [
+          4
+        ]
+      }
+    },
+    {
+      "item": "cabin_filter",
+      "label": "فلتر التكييف",
+      "actions": {
+        "replace": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    }
+  ],
+  "notes_ar": [
+    "مرجع سنغافورة للكهرباء فقط؛ ليس جدول 07 REEV المصري ذو مولد المدى. لا يطبق تلقائيًا في مصر.",
+    "الجدول بالأسبق من الزمن أو المسافة، حتى 120 ألف كم؛ ظروف الاستخدام الشاق تتطلب الرجوع للوكيل."
+  ]
+}
