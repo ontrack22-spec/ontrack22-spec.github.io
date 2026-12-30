@@ -3,7 +3,7 @@
 const catalogTrigger=el('cars-catalog-trigger'), catalogResults=el('catalog-results'), catalogInput=el('catalog-search');
 const catalogTitle=el('catalog-title'), catalogStatus=el('catalog-status');
 const catalogQuery=new URLSearchParams(location.search);
-const catalogDeveloperMode=catalogQuery.get('ai')==='maintenance-batch'||catalogQuery.get('developer')==='1';
+let catalogDeveloperMode=catalogQuery.get('ai')==='maintenance-batch'||catalogQuery.get('developer')==='1'||new URLSearchParams(location.hash.split('?')[1]??'').get('dev')==='1';
 const publicCatalogOpen=el('public-catalog-open');
 publicCatalogOpen.addEventListener('click',()=>{location.hash='catalog'});
 el('catalog-batch-research').parentElement.hidden=!catalogDeveloperMode;
@@ -13,7 +13,7 @@ catalogTrigger.addEventListener('click',()=>{
  const now=performance.now();
  if(!tapCount||now-tapLast>500||now-tapStart>1800){tapCount=0;tapStart=now}
  tapLast=now;
- if(++tapCount===5){tapCount=0;location.hash='catalog'}
+ if(++tapCount===5){tapCount=0;location.hash='catalog?dev=1'}
 });
 function setCatalogBrand(brand,model=null){
  catalogBrand=brand;catalogModel=model;
@@ -104,6 +104,9 @@ function catalogNavigation(){
  tapCount=0;
  const ticket=++catalogRequest;
  const query=new URLSearchParams(location.search);
+ catalogDeveloperMode=query.get('ai')==='maintenance-batch'||query.get('developer')==='1'||new URLSearchParams(location.hash.split('?')[1]??'').get('dev')==='1';
+ el('catalog-batch-research').parentElement.hidden=!catalogDeveloperMode;
+ el('catalog-share-box').hidden=true;
  const fromBatchQuery=!location.hash&&query.get('ai')==='maintenance-batch';
  if(!fromBatchQuery&&location.hash!=='#catalog'&&!location.hash.startsWith('#catalog?'))return;
  const params=fromBatchQuery?query:new URLSearchParams(location.hash.split('?')[1]??'');
