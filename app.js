@@ -107,7 +107,7 @@ function listedCars(){
  const legacy=cars.find(car=>car.id===0)??(allRows.some(r=>(r.carId??0)===0)?{id:0,name:defaultCarName}:null);
  return [...(legacy?[legacy]:[]),...cars.filter(car=>car.id!==0)];
 }
-const carDetailLimits={type:80,model:100,modelYear:4,plate:30,ownerPhone:30};
+const carDetailLimits={type:80,model:100,modelYear:4};
 function cleanCarDetails(input){
  const details={};
  for(const [field,limit] of Object.entries(carDetailLimits)){
@@ -116,7 +116,6 @@ function cleanCarDetails(input){
   const value=(field==='modelYear'?norm(input[field]):input[field].trim());
   if(!value)continue;
   if(value.length>limit||(field==='modelYear'&&!/^[1-9][0-9]{3}$/.test(value)))throw Error(field);
-  if(field==='ownerPhone'&&(!/^\+?[0-9٠-٩۰-۹ ()-]+$/.test(value)||!/[0-9٠-٩۰-۹]/.test(value)))throw Error(field);
   details[field]=value;
  }
  return details;
@@ -306,7 +305,7 @@ carDetailsForm.addEventListener('submit',async event=>{
  try{
   details=cleanCarDetails(Object.fromEntries(Object.keys(carDetailLimits).map(name=>[name,name==='type'&&carTypeSelect.value!==customTypeChoice?carTypeSelect.value:getDetailsField(name).value])));
  }catch(error){
-  const messages={modelYear:'اكتب سنة الموديل من أربع أرقام، مثل ٢٠١٣.',ownerPhone:'اكتب رقم موبايل صحيح بالأرقام.'};
+  const messages={modelYear:'اكتب سنة الموديل من أربع أرقام، مثل ٢٠١٣.'};
   carDetailsError.textContent=messages[error.message]??'البيانات أطول من الحد المسموح.';
   getDetailsField(error.message)?.focus();return;
  }
@@ -323,7 +322,7 @@ carDetailsForm.addEventListener('submit',async event=>{
    id=await transact('readwrite',store=>store.add(draft),'cars');
    cars.push({...draft,id});if(!listedCars().some(c=>c.id===activeCar))activeCar=id;
   }else{
-   const updated={...car};
+   const updated={...car};delete updated.plate;delete updated.ownerPhone;
    for(const name of Object.keys(carDetailLimits))delete updated[name];
    Object.assign(updated,details);
    if(id===0&&updated.name===defaultCarName&&!Object.keys(updated).some(name=>name!=='id'&&name!=='name')){
@@ -619,7 +618,7 @@ installButton.addEventListener('click',async()=>{
 });
 
 // Google Drive backup for this browser; authorization is deliberately kept in memory.
-function backupData(){return {version:3,cars:listedCars(),records:allRows}}
+function backupData(){return {version:3,cars:listedCars().map(({plate,ownerPhone,...car})=>car),records:allRows}}
 function initDriveBackup(){
  const scope='https://www.googleapis.com/auth/drive.file', key='car-maintenance-drive-v1';
  const api='https://www.googleapis.com/drive/v3/files';
