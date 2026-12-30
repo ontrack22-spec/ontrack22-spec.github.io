@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "id": "proton-emas-my",
+  "make": "بروتون",
+  "model": "e.MAS 7",
+  "scope": {
+    "market": "MY",
+    "variant": "e.MAS 7 BEV · ماليزيا",
+    "year": null,
+    "engine": "BEV",
+    "transmission": null
+  },
+  "source": {
+    "type": "manufacturer",
+    "publisher": "Proton Malaysia",
+    "url": "https://emas.proton.com/wp-content/uploads/2025/03/e.MAS-7-WARRANTY-SERVICE-BOOKLET.pdf",
+    "page": 13
+  },
+  "coverage": "published_matrix_extract",
+  "verified_on": "2026-12-30",
+  "auto_apply": false,
+  "distance_unit": "km",
+  "trigger": "whichever_first",
+  "format": "checkpoint_matrix",
+  "checkpoints": [
+    {
+      "distance": 5000,
+      "months": 3
+    },
+    {
+      "distance": 25000,
+      "months": 15
+    },
+    {
+      "distance": 45000,
+      "months": 27
+    },
+    {
+      "distance": 65000,
+      "months": 39
+    },
+    {
+      "distance": 85000,
+      "months": 51
+    },
+    {
+      "distance": 105000,
+      "months": 63
+    },
+    {
+      "distance": 125000,
+      "months": 75
+    },
+    {
+      "distance": 145000,
+      "months": 87
+    },
+    {
+      "distance": 165000,
+      "months": 99
+    },
+    {
+      "distance": 185000,
+      "months": 111
+    },
+    {
+      "distance": 205000,
+      "months": 123
+    }
+  ],
+  "items": [
+    {
+      "item": "reduction_gear_oil",
+      "label": "زيت علبة التخفيض",
+      "actions": {
+        "replace": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10
+        ]
+      }
+    },
+    {
+      "item": "battery_coolant",
+      "label": "سائل تبريد المحرك الكهربائي والبطارية",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          5,
+          6,
+          7,
+          9,
+          10
+        ]
+      }
+    },
+    {
+      "item": "battery_coolant",
+      "label": "سائل تبريد المحرك الكهربائي والبطارية",
+      "actions": {
+        "replace": [
+          4,
+          8
+        ]
+      }
+    },
+    {
+      "item": "brake_fluid",
+      "label": "سائل الفرامل",
+      "actions": {
+        "replace": [
+          2,
+          4,
+          6,
+          8,
+          10
+        ]
+      }
+    },
+    {
+      "item": "cabin_filter",
+      "label": "فلتر التكييف",
+      "actions": {
+        "replace": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    }
+  ],
+  "notes_ar": [
+    "استخراج بنود رئيسية من كتيب ماليزيا، وليس جدول مصر؛ لا يطبق تلقائيًا. راجع الكتيب لبقية البنود وشروط المحرك والفتيس والاستخدام الشاق."
+  ]
+}
