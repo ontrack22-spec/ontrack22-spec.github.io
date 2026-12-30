@@ -14,7 +14,13 @@
     "type": "manufacturer",
     "publisher": "Proton Malaysia",
     "url": "https://cms-assets.proton.com/proton-cms-blob/media/xxpgkrze/exora-rc_exora_warranty_service_booklet_aug2019.pdf",
-    "page": 13
+    "page": 19,
+    "pages": [
+      19,
+      20,
+      21,
+      22
+    ]
   },
   "coverage": "published_matrix_extract",
   "verified_on": "2026-12-30",
