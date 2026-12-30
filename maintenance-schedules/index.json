@@ -4,10 +4,10 @@
   "catalog_source": "../car-models.js",
   "catalog_models": 1112,
   "catalog_makes": 85,
-  "models_with_any_reference": 104,
+  "models_with_any_reference": 113,
   "models_with_egypt_reference": 41,
-  "schedule_documents": 135,
-  "unverified_model_count": 1008,
+  "schedule_documents": 144,
+  "unverified_model_count": 999,
   "default_for_unlisted_catalog_models": "not_verified",
   "schedules": [
     {
@@ -1224,6 +1224,87 @@
       "variant": "Astra H · دليل 2010، الجدول الدولي",
       "source_type": "manufacturer",
       "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "بروتون",
+      "model": "ساجا (Saga)",
+      "path": "proton/saga-my.json",
+      "market": "MY",
+      "variant": "All-New Saga · ماليزيا",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "بروتون",
+      "model": "بيرسونا (Persona)",
+      "path": "proton/persona-my.json",
+      "market": "MY",
+      "variant": "Persona MC2 · ماليزيا",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "بروتون",
+      "model": "Iriz",
+      "path": "proton/iriz-my.json",
+      "market": "MY",
+      "variant": "Iriz MC2 · ماليزيا",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "بروتون",
+      "model": "Exora",
+      "path": "proton/exora-my.json",
+      "market": "MY",
+      "variant": "Exora RC · ماليزيا",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "بروتون",
+      "model": "X50",
+      "path": "proton/x50-my.json",
+      "market": "MY",
+      "variant": "All-New X50 7DCT · ماليزيا",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "بروتون",
+      "model": "X70",
+      "path": "proton/x70-my.json",
+      "market": "MY",
+      "variant": "X70 2026 7DCT · ماليزيا",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "بروتون",
+      "model": "X90",
+      "path": "proton/x90-my.json",
+      "market": "MY",
+      "variant": "X90 2023 7DCT Type I · ماليزيا",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "بروتون",
+      "model": "S70",
+      "path": "proton/s70-my.json",
+      "market": "MY",
+      "variant": "S70 2026 7DCT · ماليزيا",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "بروتون",
+      "model": "e.MAS 7",
+      "path": "proton/emas-my.json",
+      "market": "MY",
+      "variant": "e.MAS 7 BEV · ماليزيا",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
     }
   ],
   "review_notes": [
@@ -1820,6 +1901,46 @@
       "status": "not_verified",
       "source_url": "https://www.opelegypt.net/en/owners/manuals.html",
       "note": "لم يتحقق جدول مصنع تفصيلي مطابق. يلزم تحديد السنة والمحرك وكتيب الصيانة المحلي."
+    },
+    {
+      "make": "بروتون",
+      "model": "Wira",
+      "market": "EG",
+      "status": "not_verified",
+      "source_url": "https://proton-egypt.com/after-sale/warranty/",
+      "note": "لم يتحقق جدول مصنع تفصيلي مطابق للسنة والمحرك. لا يستخدم جدول موديل آخر بديلًا."
+    },
+    {
+      "make": "بروتون",
+      "model": "Waja",
+      "market": "EG",
+      "status": "not_verified",
+      "source_url": "https://proton-egypt.com/after-sale/warranty/",
+      "note": "لم يتحقق جدول مصنع تفصيلي مطابق للسنة والمحرك. لا يستخدم جدول موديل آخر بديلًا."
+    },
+    {
+      "make": "بروتون",
+      "model": "Gen-2",
+      "market": "EG",
+      "status": "not_verified",
+      "source_url": "https://proton-egypt.com/after-sale/warranty/",
+      "note": "لم يتحقق جدول مصنع تفصيلي مطابق للسنة والمحرك. لا يستخدم جدول موديل آخر بديلًا."
+    },
+    {
+      "make": "بروتون",
+      "model": "Preve",
+      "market": "EG",
+      "status": "not_verified",
+      "source_url": "https://proton-egypt.com/after-sale/warranty/",
+      "note": "لم يتحقق جدول مصنع تفصيلي مطابق للسنة والمحرك. لا يستخدم جدول موديل آخر بديلًا."
+    },
+    {
+      "make": "بروتون",
+      "model": "Suprima S",
+      "market": "EG",
+      "status": "not_verified",
+      "source_url": "https://proton-egypt.com/after-sale/warranty/",
+      "note": "لم يتحقق جدول مصنع تفصيلي مطابق للسنة والمحرك. لا يستخدم جدول موديل آخر بديلًا."
     }
   ]
 }
