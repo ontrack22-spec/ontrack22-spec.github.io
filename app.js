@@ -103,7 +103,10 @@ function edit(row){setEntrySystems(storedSystems(row));editing=row.id;for(const 
 function button(txt,css,act){const b=document.createElement('button');b.type='button';b.className=css;b.textContent=txt;b.addEventListener('click',act);return b}
 function p(tag,txt,css){const n=document.createElement(tag);n.textContent=txt;if(css)n.className=css;return n}
 const defaultCarName='العربية الأولى';
-function listedCars(){return [cars.find(car=>car.id===0)??{id:0,name:defaultCarName},...cars.filter(car=>car.id!==0)]}
+function listedCars(){
+ const legacy=cars.find(car=>car.id===0)??(allRows.some(r=>(r.carId??0)===0)?{id:0,name:defaultCarName}:null);
+ return [...(legacy?[legacy]:[]),...cars.filter(car=>car.id!==0)];
+}
 const carDetailLimits={type:80,model:100,modelYear:4,plate:30,ownerPhone:30};
 function cleanCarDetails(input){
  const details={};
@@ -318,7 +321,7 @@ carDetailsForm.addEventListener('submit',async event=>{
    const name=[details.type,details.model].filter(Boolean).join(' ').slice(0,120).trim();
    const draft={name,...details};
    id=await transact('readwrite',store=>store.add(draft),'cars');
-   cars.push({...draft,id});
+   cars.push({...draft,id});if(!listedCars().some(c=>c.id===activeCar))activeCar=id;
   }else{
    const updated={...car};
    for(const name of Object.keys(carDetailLimits))delete updated[name];
@@ -355,16 +358,40 @@ function renderCars(){
   settings.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.75h1.45l.56 2.21 1.63.68 1.96-1.17 2.05 2.05-1.17 1.96.68 1.63 2.21.56v2.66l-2.21.56-.68 1.63 1.17 1.96-2.05 2.05-1.96-1.17-1.63.68-.56 2.21h-2.9l-.56-2.21-1.63-.68-1.96 1.17-2.05-2.05 1.17-1.96-.68-1.63-2.21-.56v-2.66l2.21-.56.68-1.63-1.17-1.96L6.4 4.47l1.96 1.17 1.63-.68.56-2.21z"/><circle cx="12" cy="12" r="3"/></svg>';
   const vehicle=p('div','','car-list-vehicle');
   const logo=p('span','','car-list-brand-mark');logo.append(vehicleBrandIcon(car.type??''));
-  vehicle.append(logo,identity);actions.append(settings);li.append(vehicle,actions);return li;
+  vehicle.append(logo,identity);actions.append(settings);
+  const remove=button('','light car-settings',()=>deleteVehicle(car));
+  remove.title='مسح العربية';remove.setAttribute('aria-label','مسح العربية: '+(car.type||car.name));
+  remove.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#b3483e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 14H7L6 7m4 4v6m4-6v6"/></svg>';
+  actions.append(remove);li.append(vehicle,actions);return li;
  }));
  const homeCar=list.find(car=>car.id===activeCar)??list[0];
- el('active-car').textContent=homeCar.type?.trim()||homeCar.name;
+ el('active-car').textContent=homeCar?.type?.trim()||homeCar?.name||'مفيش عربية مسجّلة';
  const homeModel=el('active-car-model');
- homeModel.textContent=homeCar.model?.trim()||'';
+ homeModel.textContent=homeCar?.model?.trim()||'';
  homeModel.hidden=!homeModel.textContent;
  homeModel.dir='auto';
- el('active-car-icon').replaceChildren(vehicleBrandIcon(homeCar.type??''));
- el('active-car-icon').disabled=false;
+ el('active-car-icon').replaceChildren(vehicleBrandIcon(homeCar?.type??''));
+ el('active-car-icon').disabled=!homeCar;
+}
+async function deleteVehicle(car){
+ if(busy||!storageReady)return;
+ const label=[car.type,car.model].filter(Boolean).join(' ')||car.name||'العربية';
+ if(!confirm('مسح '+label+' نهائيًا؟ هتتمسح بيانات العربية وكل سجلات صيانتها من التخزين المحلي. مش هتقدر ترجعها إلا من نسخة احتياطية.'))return;
+ busy=true;
+ try{
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction(['cars','maintenance'],'readwrite');
+   tx.objectStore('cars').delete(car.id);
+   const records=tx.objectStore('maintenance'),req=records.openCursor();
+   req.onsuccess=()=>{const cur=req.result;if(!cur)return;if((cur.value.carId??0)===car.id)cur.delete();cur.continue()};
+   tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error||Error('delete'));tx.onerror=()=>reject(tx.error||Error('delete'));
+  });
+  cars=cars.filter(c=>c.id!==car.id);
+  allRows=allRows.filter(r=>(r.carId??0)!==car.id);
+  if(activeCar===car.id){activeCar=listedCars()[0]?.id??0;try{localStorage.setItem('car-maintenance-active-v2',String(activeCar))}catch{}}
+  activeSystem='all';reset();await refresh();el('car-status').textContent='تم مسح العربية وسجلات صيانتها من المتصفح.';
+ }catch{el('car-status').textContent='المسح ما تمّش. جرّب تاني.'}
+ finally{busy=false}
 }
 const currentVehicle=()=>cars.find(car=>car.id===activeCar);
 const isPurchaseKm=km=>Number.isSafeInteger(km)&&km>=0&&km<=999999999;
@@ -376,7 +403,7 @@ function isPurchaseDate(date){
 const startDialog=el('odometer-start-dialog'),purchaseKmInput=el('purchase-km'),purchaseDateInput=el('purchase-date');
 let startCarId=null;
 el('odometer-start-open').addEventListener('click',()=>{
- if(!storageReady||busy)return;
+ if(!storageReady||busy||!listedCars().some(c=>c.id===activeCar))return;
  const car=currentVehicle();
  startCarId=activeCar;
  purchaseKmInput.value=car?.purchaseKm??'';
@@ -425,9 +452,14 @@ function renderSummary(records){
  el('route-purchase').hidden=!kmText&&!when;
  el('total').textContent=fmt.format(records.reduce((sum,record)=>sum+(record.cost??0),0))+' ج.م.';
 }
-async function refresh(){allRows=(await transact('readonly',s=>s.getAll())).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);rows=allRows.filter(row=>(row.carId??0)===activeCar);renderCars();
+async function refresh(){allRows=(await transact('readonly',s=>s.getAll())).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+const available=listedCars();if(!available.some(c=>c.id===activeCar))activeCar=available[0]?.id??0;
+try{localStorage.setItem('car-maintenance-active-v2',String(activeCar))}catch{}
+el('odometer-start-open').disabled=!available.length;
+rows=allRows.filter(row=>(row.carId??0)===activeCar);renderCars();
 renderSummary(rows);el('export').disabled=!allRows.length&&!cars.length;renderSystemView();window.dispatchEvent(new Event('ontrack-records-refreshed'));}
 function openEntry(row){
+ if(!listedCars().some(c=>c.id===activeCar)){location.hash='cars';return}
  el('form-status').textContent='';
  if(row){edit(row)}else{reset();setEntrySystems(validSystem(activeSystem)?[activeSystem]:[])}
  el('cancel').hidden=false;
@@ -533,7 +565,7 @@ el('record-close').addEventListener('click',()=>el('record-dialog').close());
 el('form-close').addEventListener('click',()=>{if(!busy)el('form-dialog').close()});
 el('form-dialog').addEventListener('cancel',event=>{if(busy)event.preventDefault()});
 el('form-dialog').addEventListener('close',()=>{reset();el('form-status').textContent=''});
-form.addEventListener('submit',async e=>{e.preventDefault();if(busy||!db)return;const job=field('job').value.trim(),km=norm(field('km').value),cost=norm(field('cost').value),date=field('date').value;
+form.addEventListener('submit',async e=>{e.preventDefault();if(busy||!db||!listedCars().some(c=>c.id===activeCar))return;const job=field('job').value.trim(),km=norm(field('km').value),cost=norm(field('cost').value),date=field('date').value;
 if(!job){el('form-status').textContent='اكتب نوع الصيانة.';return}
 if((km&&!/^[0-9]{1,9}$/.test(km))||(cost&&!/^[0-9]{1,10}(\.[0-9]{1,2})?$/.test(cost))){el('form-status').textContent='العداد رقم صحيح والتكلفة رقم بالجنيه، بدون فواصل آلاف.';return}
 const selectedSystems=[...entrySystems];
@@ -541,7 +573,7 @@ const links=typeof pendingScheduleLinks==='function'?pendingScheduleLinks(job):[
 const row={job,date,carId:activeCar,...(links.length?{scheduleLinks:links}:{}),systems:selectedSystems,system:selectedSystems[0]??null,km:km?Number(km):null,cost:cost?Number(cost):null,shop:field('shop').value.trim(),note:field('note').value.trim()};if(editing!==null)row.id=editing;busy=true;el('save').disabled=true;try{await transact('readwrite',s=>s.put(row));await refresh();el('form-dialog').close();el('status').textContent='اتحفظت على الجهاز ده.'}catch{el('form-status').textContent='الحفظ ما تمّش. اتأكد إن المتصفح يسمح بالتخزين.'}finally{busy=false;el('save').disabled=false}});
 el('cancel').addEventListener('click',()=>{if(!busy)el('form-dialog').close()});
 el('export').addEventListener('click',()=>{const a=document.createElement('a');const url=URL.createObjectURL(new Blob([JSON.stringify(backupData(),null,2)],{type:'application/json'}));a.href=url;a.download='car-maintenance-'+localDate()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
-reset();openDB().then(async x=>{db=x;cars=await transact('readonly',s=>s.getAll(),'cars');if(activeCar&&!cars.some(c=>c.id===activeCar))activeCar=0;await refresh();storageReady=true;renderSystemView();el('status').textContent='';el('save').disabled=false;el('car-add').disabled=false;el('odometer-start-open').disabled=false}).catch(()=>{el('status').textContent='التخزين المحلي غير متاح في المتصفح ده.';el('car-status').textContent=el('status').textContent;});
+reset();openDB().then(async x=>{db=x;cars=await transact('readonly',s=>s.getAll(),'cars');if(activeCar&&!cars.some(c=>c.id===activeCar))activeCar=0;await refresh();storageReady=true;renderSystemView();el('status').textContent='';el('save').disabled=false;el('car-add').disabled=false;el('odometer-start-open').disabled=!listedCars().length}).catch(()=>{el('status').textContent='التخزين المحلي غير متاح في المتصفح ده.';el('car-status').textContent=el('status').textContent;});
 if('serviceWorker'in navigator){const state=el('offline');const ready=()=>{if(navigator.serviceWorker.controller)state.textContent='جاهز للاستخدام بدون إنترنت'};navigator.serviceWorker.addEventListener('controllerchange',ready);navigator.serviceWorker.register('./sw.js').then(ready).catch(()=>{state.textContent='العمل بدون إنترنت غير متاح هنا'})}else el('offline').textContent='العمل بدون إنترنت غير متاح هنا';
 
 const installButton=el('install'),installHelp=el('install-help');
