@@ -4,10 +4,10 @@
   "catalog_source": "../car-models.js",
   "catalog_models": 1112,
   "catalog_makes": 85,
-  "models_with_any_reference": 113,
+  "models_with_any_reference": 131,
   "models_with_egypt_reference": 41,
-  "schedule_documents": 144,
-  "unverified_model_count": 999,
+  "schedule_documents": 162,
+  "unverified_model_count": 981,
   "default_for_unlisted_catalog_models": "not_verified",
   "schedules": [
     {
@@ -1305,6 +1305,168 @@
       "variant": "e.MAS 7 BEV · ماليزيا",
       "source_type": "manufacturer",
       "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "أودي",
+      "model": "A3",
+      "path": "audi/a3-us-2025.json",
+      "market": "US",
+      "variant": "A3 · موديل 2025 أمريكي",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "أودي",
+      "model": "A4",
+      "path": "audi/a4-us-2025.json",
+      "market": "US",
+      "variant": "A4 · موديل 2025 أمريكي",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "أودي",
+      "model": "A5",
+      "path": "audi/a5-us-2025.json",
+      "market": "US",
+      "variant": "A5 · موديل 2025 أمريكي",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "أودي",
+      "model": "A6",
+      "path": "audi/a6-us-2025.json",
+      "market": "US",
+      "variant": "A6 · موديل 2025 أمريكي",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "أودي",
+      "model": "A7",
+      "path": "audi/a7-us-2025.json",
+      "market": "US",
+      "variant": "A7 · موديل 2025 أمريكي",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "أودي",
+      "model": "A8",
+      "path": "audi/a8-us-2025.json",
+      "market": "US",
+      "variant": "A8 · موديل 2025 أمريكي",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "أودي",
+      "model": "Q3",
+      "path": "audi/q3-us-2025.json",
+      "market": "US",
+      "variant": "Q3 · موديل 2025 أمريكي",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "أودي",
+      "model": "Q5",
+      "path": "audi/q5-us-2025.json",
+      "market": "US",
+      "variant": "Q5 · موديل 2025 أمريكي",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "أودي",
+      "model": "Q7",
+      "path": "audi/q7-us-2025.json",
+      "market": "US",
+      "variant": "Q7 · موديل 2025 أمريكي",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "أودي",
+      "model": "Q8",
+      "path": "audi/q8-us-2025.json",
+      "market": "US",
+      "variant": "Q8 · موديل 2025 أمريكي",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "أودي",
+      "model": "RS 3",
+      "path": "audi/rs-3-us-2025.json",
+      "market": "US",
+      "variant": "RS 3 · موديل 2025 أمريكي",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "أودي",
+      "model": "RS 5",
+      "path": "audi/rs-5-us-2025.json",
+      "market": "US",
+      "variant": "RS 5 · موديل 2025 أمريكي",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "أودي",
+      "model": "RS 6",
+      "path": "audi/rs-6-us-2025.json",
+      "market": "US",
+      "variant": "RS 6 · موديل 2025 أمريكي",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "أودي",
+      "model": "RS 7",
+      "path": "audi/rs-7-us-2025.json",
+      "market": "US",
+      "variant": "RS 7 · موديل 2025 أمريكي",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "أودي",
+      "model": "RS Q8",
+      "path": "audi/rs-q8-us-2025.json",
+      "market": "US",
+      "variant": "RS Q8 · موديل 2025 أمريكي",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "أودي",
+      "model": "Q4 e-tron",
+      "path": "audi/q4-e-tron-us-2025.json",
+      "market": "US",
+      "variant": "Q4 e-tron · موديل 2025 أمريكي كهربائي",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "أودي",
+      "model": "Q6 e-tron",
+      "path": "audi/q6-e-tron-us-2025.json",
+      "market": "US",
+      "variant": "Q6 e-tron · موديل 2025 أمريكي كهربائي",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "أودي",
+      "model": "e-tron GT",
+      "path": "audi/e-tron-gt-us-2025.json",
+      "market": "US",
+      "variant": "e-tron GT · موديل 2025 أمريكي كهربائي",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
     }
   ],
   "review_notes": [
@@ -1941,6 +2103,54 @@
       "status": "not_verified",
       "source_url": "https://proton-egypt.com/after-sale/warranty/",
       "note": "لم يتحقق جدول مصنع تفصيلي مطابق للسنة والمحرك. لا يستخدم جدول موديل آخر بديلًا."
+    },
+    {
+      "make": "أودي",
+      "model": "A1",
+      "market": "EG",
+      "status": "not_verified",
+      "source_url": "https://www.audi.co.uk/en/owners/service-and-maintenance/recommended-service-schedules/",
+      "note": "لم يتحقق جدول تفصيلي مطابق لهذا الموديل والسنة والسوق المصري؛ لا يعمم جدول أودي أمريكا."
+    },
+    {
+      "make": "أودي",
+      "model": "A2",
+      "market": "EG",
+      "status": "not_verified",
+      "source_url": "https://www.audi.co.uk/en/owners/service-and-maintenance/recommended-service-schedules/",
+      "note": "لم يتحقق جدول تفصيلي مطابق لهذا الموديل والسنة والسوق المصري؛ لا يعمم جدول أودي أمريكا."
+    },
+    {
+      "make": "أودي",
+      "model": "Q2",
+      "market": "EG",
+      "status": "not_verified",
+      "source_url": "https://www.audi.co.uk/en/owners/service-and-maintenance/recommended-service-schedules/",
+      "note": "لم يتحقق جدول تفصيلي مطابق لهذا الموديل والسنة والسوق المصري؛ لا يعمم جدول أودي أمريكا."
+    },
+    {
+      "make": "أودي",
+      "model": "TT",
+      "market": "EG",
+      "status": "not_verified",
+      "source_url": "https://www.audi.co.uk/en/owners/service-and-maintenance/recommended-service-schedules/",
+      "note": "لم يتحقق جدول تفصيلي مطابق لهذا الموديل والسنة والسوق المصري؛ لا يعمم جدول أودي أمريكا."
+    },
+    {
+      "make": "أودي",
+      "model": "R8",
+      "market": "EG",
+      "status": "not_verified",
+      "source_url": "https://www.audi.co.uk/en/owners/service-and-maintenance/recommended-service-schedules/",
+      "note": "لم يتحقق جدول تفصيلي مطابق لهذا الموديل والسنة والسوق المصري؛ لا يعمم جدول أودي أمريكا."
+    },
+    {
+      "make": "أودي",
+      "model": "RS 4",
+      "market": "EG",
+      "status": "not_verified",
+      "source_url": "https://www.audi.co.uk/en/owners/service-and-maintenance/recommended-service-schedules/",
+      "note": "لم يتحقق جدول تفصيلي مطابق لهذا الموديل والسنة والسوق المصري؛ لا يعمم جدول أودي أمريكا."
     }
   ]
 }
