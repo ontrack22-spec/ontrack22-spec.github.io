@@ -89,7 +89,7 @@ function drawCatalog(){
    const countDescription=fmt.format(total)+' موديل، '+(missing===null?'عدد الموديلات من غير جدول مش متاح':fmt.format(missing)+' من غير جدول صيانة موثّق');
    count.title=countDescription;count.setAttribute('aria-hidden','true');count.append(ratio);
    entry.setAttribute('aria-label',label+'، '+countDescription);
-   entry.append(vehicleBrandIcon(label),p('strong',label),catalogDeveloperMode?count:p('small',fmt.format(total)+' موديل','catalog-brand-count'));
+   entry.append(vehicleBrandIcon(label),p('strong',label),count);
    const research=button('نسخ لينك AI','light catalog-brand-research',()=>void copyCatalogLink(label));
    research.setAttribute('aria-label','نسخ لينك AI لكل موديلات '+label);
    li.className='catalog-brand-row';li.append(entry);if(catalogDeveloperMode)li.append(research);
