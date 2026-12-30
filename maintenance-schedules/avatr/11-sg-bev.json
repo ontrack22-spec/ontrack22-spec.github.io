@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "id": "avatr-11-sg-bev",
+  "make": "أفاتر",
+  "model": "11",
+  "scope": {
+    "market": "SG",
+    "variant": "11 BEV سنغافورة؛ وحدة الدفع الأمامية إن وجدت",
+    "year": null,
+    "engine": "BEV",
+    "transmission": null
+  },
+  "source": {
+    "type": "manufacturer",
+    "publisher": "AVATR Singapore",
+    "url": "https://avatr.sg/wp-content/uploads/2025/08/Owners-Manual-for-AVATR-11-20250724095103-V2.pdf",
+    "page": 55
+  },
+  "coverage": "published_matrix_extract",
+  "verified_on": "2026-12-30",
+  "auto_apply": false,
+  "distance_unit": "km",
+  "trigger": "whichever_first",
+  "format": "checkpoint_matrix",
+  "checkpoints": [
+    {
+      "distance": 20000,
+      "months": 12
+    },
+    {
+      "distance": 40000,
+      "months": 24
+    },
+    {
+      "distance": 60000,
+      "months": 36
+    },
+    {
+      "distance": 80000,
+      "months": 48
+    },
+    {
+      "distance": 100000,
+      "months": 60
+    }
+  ],
+  "items": [
+    {
+      "item": "standard_inspection",
+      "label": "فحص أفاتر القياسي",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "item": "brake_fluid",
+      "label": "سائل الفرامل",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          3,
+          4
+        ],
+        "replace": [
+          2
+        ]
+      }
+    },
+    {
+      "item": "brake_discs",
+      "label": "أقراص الفرامل الأمامية والخلفية",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "item": "brake_pads",
+      "label": "تيل الفرامل",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "item": "wiper_blades",
+      "label": "مساحات الزجاج",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "item": "washer_fluid",
+      "label": "سائل المساحات",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "adjust": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "item": "front_drive_oil",
+      "label": "زيت مخفض المحرك الكهربائي الأمامي",
+      "actions": {
+        "replace": [
+          4
+        ]
+      },
+      "condition": "عند وجود وحدة دفع أمامية."
+    },
+    {
+      "item": "rear_drive_oil",
+      "label": "زيت مخفض المحرك الكهربائي الخلفي",
+      "actions": {
+        "replace": [
+          4
+        ]
+      }
+    },
+    {
+      "item": "tires",
+      "label": "الإطارات والتدوير وضبط الضغط",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "adjust": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "item": "coolant",
+      "label": "سائل التبريد",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "item": "ac_system",
+      "label": "تبريد وتدفئة التكييف",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "item": "cabin_filter",
+      "label": "فلتر التكييف",
+      "actions": {
+        "replace": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    }
+  ],
+  "notes_ar": [
+    "مرجع سنغافورة للكهرباء؛ لم يُتحقق من جدول مصر. أول صيانة خلال 12 شهرًا أو 20 ألف كم أيهما أقرب.",
+    "الجدول المنشور حتى 100 ألف كم؛ لا يفترض تكرار بنود غير موثقة بعد ذلك."
+  ]
+}
