@@ -354,3 +354,12 @@ button.vehicle-icon:hover{filter:brightness(1.06)}
 .ontrack-reminder-home p,.ontrack-reminder-home a{font-size:.86rem}
 #push-form input{max-width:350px}
 #push-service,#push-status{font-size:.85rem;color:#24554a}
+
+/* In-app deletion confirmation */
+dialog.vehicle-delete-dialog{direction:rtl;text-align:right;box-sizing:border-box;width:min(390px,calc(100vw - 36px));max-width:none;border:1px solid #d9e5e1;border-radius:22px;padding:22px;background:#fff;color:#153239;box-shadow:0 18px 60px #102c3440}
+dialog.vehicle-delete-dialog::backdrop{background:#102c3480}
+.vehicle-delete-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#fceae7;color:#ad3e35;margin-bottom:12px}
+.vehicle-delete-title{font-size:1.3rem;margin:0 0 8px}
+.vehicle-delete-description{font-size:.96rem;line-height:1.8;margin:0;color:#435b60}
+.vehicle-delete-actions{display:flex;gap:10px;margin-top:20px}
+.vehicle-delete-actions button{flex:1;min-height:44px;border-radius:12px}
