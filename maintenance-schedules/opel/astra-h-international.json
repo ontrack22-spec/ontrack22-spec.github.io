@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "id": "opel-astra-h-international",
+  "make": "أوبل",
+  "model": "أسترا (Astra)",
+  "scope": {
+    "market": "INT",
+    "variant": "Astra H · دليل 2010، الجدول الدولي",
+    "year": null,
+    "engine": null,
+    "transmission": null
+  },
+  "source": {
+    "type": "manufacturer",
+    "publisher": "Opel owner manual (Opel Moldova)",
+    "url": "https://opelmoldova.md/documentation/manuals/Astra/Manual_Astra_H_2010_en.pdf",
+    "page": 209,
+    "pages": [
+      209,
+      210,
+      211,
+      212,
+      213
+    ]
+  },
+  "coverage": "published_matrix_extract",
+  "verified_on": "2026-12-30",
+  "auto_apply": false,
+  "distance_unit": "km",
+  "trigger": "whichever_first",
+  "format": "checkpoint_matrix",
+  "checkpoints": [
+    {
+      "distance": 15000,
+      "months": 12
+    },
+    {
+      "distance": 30000,
+      "months": 24
+    },
+    {
+      "distance": 45000,
+      "months": 36
+    },
+    {
+      "distance": 60000,
+      "months": 48
+    },
+    {
+      "distance": 75000,
+      "months": 60
+    }
+  ],
+  "items": [
+    {
+      "item": "engine_oil",
+      "label": "زيت المحرك وفلتر الزيت",
+      "actions": {
+        "replace": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "item": "cabin_filter",
+      "label": "فلتر التكييف",
+      "actions": {
+        "replace": [
+          1,
+          3
+        ]
+      },
+      "condition": "في الأتربة قد يلزم تغييره أبكر."
+    },
+    {
+      "item": "air_filter",
+      "label": "فلتر هواء المحرك",
+      "actions": {
+        "replace": [
+          3
+        ]
+      },
+      "condition": "كل ٤ سنوات أو ٦٠ ألف كم."
+    },
+    {
+      "item": "spark_plugs",
+      "label": "البوجيهات",
+      "actions": {
+        "replace": [
+          3
+        ]
+      },
+      "condition": "عمليات إضافية لنسخ البنزين."
+    },
+    {
+      "item": "brake_fluid",
+      "label": "سائل الفرامل والدبرياج",
+      "actions": {
+        "replace": [
+          1,
+          3
+        ]
+      },
+      "condition": "كل سنتين."
+    },
+    {
+      "item": "accessory_belt",
+      "label": "فحص سير الملحقات",
+      "actions": {
+        "inspect": [
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "item": "brake_pads",
+      "label": "فحص فرامل العجلات",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "item": "tires",
+      "label": "فحص الإطارات والضغط",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "item": "coolant",
+      "label": "فحص مستوى سائل التبريد",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "item": "battery",
+      "label": "فحص أطراف البطارية",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "item": "suspension",
+      "label": "فحص التعليق ووصلات التوجيه",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "item": "diesel_fuel_filter",
+      "label": "فلتر وقود الديزل",
+      "actions": {
+        "replace": [
+          1,
+          3
+        ]
+      },
+      "condition": "ديزل EN 590 فقط."
+    }
+  ],
+  "notes_ar": [
+    "مرجع Astra H الدولي فقط؛ لا ينطبق تلقائيًا على Astra J أو K أو L أو على كل سيارات مصر.",
+    "فترات سير التوقيت تختلف حسب كود المحرك؛ راجع صفحات ٢١٠–٢١١ قبل التغيير.",
+    "في ظروف التشغيل الشاقة قد يلزم تقصير الفترات."
+  ]
+}
