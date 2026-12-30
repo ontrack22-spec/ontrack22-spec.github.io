@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "id": "proton-iriz-my",
+  "make": "بروتون",
+  "model": "Iriz",
+  "scope": {
+    "market": "MY",
+    "variant": "Iriz MC2 · ماليزيا",
+    "year": null,
+    "engine": null,
+    "transmission": null
+  },
+  "source": {
+    "type": "manufacturer",
+    "publisher": "Proton Malaysia",
+    "url": "https://cms-assets.proton.com/proton-cms-blob/media/ob5djo1d/iriz_warranty_service_booklet_mar2025.pdf",
+    "page": 13
+  },
+  "coverage": "published_matrix_extract",
+  "verified_on": "2026-12-30",
+  "auto_apply": false,
+  "distance_unit": "km",
+  "trigger": "whichever_first",
+  "format": "checkpoint_matrix",
+  "checkpoints": [
+    {
+      "distance": 1000,
+      "months": null
+    },
+    {
+      "distance": 10000,
+      "months": 6
+    },
+    {
+      "distance": 20000,
+      "months": 12
+    },
+    {
+      "distance": 30000,
+      "months": 18
+    },
+    {
+      "distance": 40000,
+      "months": 24
+    },
+    {
+      "distance": 50000,
+      "months": 30
+    },
+    {
+      "distance": 60000,
+      "months": 36
+    },
+    {
+      "distance": 70000,
+      "months": 42
+    },
+    {
+      "distance": 80000,
+      "months": 48
+    },
+    {
+      "distance": 90000,
+      "months": 54
+    },
+    {
+      "distance": 100000,
+      "months": 60
+    }
+  ],
+  "items": [
+    {
+      "item": "engine_oil",
+      "label": "زيت المحرك وفلتر الزيت",
+      "actions": {
+        "replace": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      },
+      "condition": "أول تغيير عند ١٠٠٠ كم ثم كل ١٠ آلاف كم أو ٦ أشهر وفق الجدول."
+    },
+    {
+      "item": "air_filter",
+      "label": "فلتر هواء المحرك",
+      "actions": {
+        "replace": [
+          2,
+          4,
+          6,
+          8,
+          10
+        ]
+      },
+      "condition": "راجع نوع المحرك؛ قد يلزم تغييره أبكر في الأتربة."
+    },
+    {
+      "item": "brake_fluid",
+      "label": "سائل الفرامل",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    },
+    {
+      "item": "brake_fluid",
+      "label": "سائل الفرامل",
+      "actions": {
+        "replace": [
+          4,
+          8
+        ]
+      },
+      "condition": "كل ٤٠ ألف كم أو ٢٤ شهرًا."
+    },
+    {
+      "item": "coolant",
+      "label": "سائل التبريد",
+      "actions": {
+        "inspect": [
+          1,
+          2,
+          4,
+          5,
+          7,
+          8,
+          10
+        ]
+      }
+    },
+    {
+      "item": "coolant",
+      "label": "سائل التبريد",
+      "actions": {
+        "replace": [
+          3,
+          6,
+          9
+        ]
+      },
+      "condition": "كل ٦٠ ألف كم أو ٣٦ شهرًا."
+    },
+    {
+      "item": "transmission_oil",
+      "label": "زيت الفتيس CVT2 / CVT3",
+      "actions": {
+        "replace": [
+          6
+        ]
+      },
+      "condition": "لهذه الفئات فقط؛ راجع كود الفتيس."
+    },
+    {
+      "item": "spark_plugs",
+      "label": "البوجيهات",
+      "actions": {
+        "replace": [
+          2,
+          4,
+          6,
+          8,
+          10
+        ]
+      },
+      "condition": "محركات D4F/CamPro/IAFM/CPS فقط؛ راجع الدليل للمحركات الأخرى."
+    },
+    {
+      "item": "brake_pads",
+      "label": "فحص الفرامل",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    },
+    {
+      "item": "tires",
+      "label": "فحص الإطارات والضغط",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    }
+  ],
+  "notes_ar": [
+    "استخراج بنود رئيسية من كتيب ماليزيا، وليس جدول مصر؛ لا يطبق تلقائيًا. راجع الكتيب لبقية البنود وشروط المحرك والفتيس والاستخدام الشاق."
+  ]
+}
