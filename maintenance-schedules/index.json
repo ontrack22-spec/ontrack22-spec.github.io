@@ -4,10 +4,10 @@
   "catalog_source": "../car-models.js",
   "catalog_models": 1112,
   "catalog_makes": 85,
-  "models_with_any_reference": 102,
+  "models_with_any_reference": 103,
   "models_with_egypt_reference": 41,
-  "schedule_documents": 133,
-  "unverified_model_count": 1010,
+  "schedule_documents": 134,
+  "unverified_model_count": 1009,
   "default_for_unlisted_catalog_models": "not_verified",
   "schedules": [
     {
@@ -1206,6 +1206,15 @@
       "variant": "دليل 2006 الألماني، بنزين",
       "source_type": "manufacturer",
       "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "أوبل",
+      "model": "كورسا (Corsa)",
+      "path": "opel/corsa-d-international.json",
+      "market": "INT",
+      "variant": "Corsa D · دليل 2009، الجدول الدولي",
+      "source_type": "manufacturer",
+      "coverage": "published_matrix_extract"
     }
   ],
   "review_notes": [
@@ -1682,14 +1691,6 @@
       "status": "not_verified",
       "source_url": "https://aftersales.fiat.com/eLumData/EN/83/177_BRERASPIDER/83_177_BRERASPIDER_604.38.106_EN_03_04.10_L_LB/83_177_BRERASPIDER_604.38.106_EN_03_04.10_L_LB.pdf",
       "note": "دليل Brera لا يكفي لاعتماد جدول Spider؛ يلزم دليل مستقل."
-    },
-    {
-      "make": "أوبل",
-      "model": "كورسا (Corsa)",
-      "market": "EG",
-      "status": "not_verified",
-      "source_url": "https://public-servicebox.opel.com/OVddb/OV/en_GB/Corsa_D/2004_2009/2009_08/manual_user/Corsa_03_en.pdf",
-      "note": "دليل مصنع دولي؛ لا يثبت جدول مصر التفصيلي. تقرير صحفي ينسب جدولًا للمنصور دون تحديد المحرك والسنة: https://www.alamelsyarat.net/Section-10/%D9%85%D8%AA%D8%A7%D8%A8%D8%B9%D8%A7%D8%AA-%D9%85%D8%AD%D9%84%D9%8A%D8%A9/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%B5%D9%8A%D8%A7%D9%86%D8%A9-%D8%A7%D9%84%D8%AF%D9%88%D8%B1%D9%8A%D8%A9-%D9%84%D8%AC%D9%85%D9%8A%D8%B9-%D8%B3%D9%8A%D8%A7%D8%B1%D8%A7%D8%AA-%D8%A3%D9%88%D8%A8%D9%84-%D8%A8%D8%A7%D9%84%D8%B3%D9%88%D9%82-%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%89-505869"
     },
     {
       "make": "أوبل",
