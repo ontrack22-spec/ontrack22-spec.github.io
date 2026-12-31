@@ -39,6 +39,7 @@ function renderSystemView(){
  el('empty').textContent=activeSystem==='all'?'لسه مفيش أعطال أو صيانة مسجّلة.':'لسه مفيش سجلات للنظام ده.';
  el('empty').hidden=shown.length>0;
  renderRecords(shown);
+ window.dispatchEvent(new Event('ontrack-system-map-refresh'));
 }
 function selectSystem(id){
  activeSystem=systemLabel(id)?id:'all';
