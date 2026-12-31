@@ -4,7 +4,7 @@ const scheduleChoices=el('schedule-choices'),scheduleBody=el('schedule-body');
 const scheduleStatus=el('schedule-status');
 const scheduleActions={inspect:'فحص',replace:'تغيير',add:'إضافة',rotate:'تدوير',tighten:'تربيط'};
 let scheduleRequest=0,scheduleFromCatalog=false;
-const scheduleMarket=code=>({EG:'مصر',US:'الولايات المتحدة'})[code]??code;
+const scheduleMarket=code=>({EG:'مصر',US:'الولايات المتحدة',INT:'خارج مصر'})[code]??code;
 function scheduleMatches(actual,label){
  const key=normalizedBrandSearch(actual||'');
  if(!key||typeof label!=='string')return false;
