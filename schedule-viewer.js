@@ -144,6 +144,15 @@ async function openSchedule(catalogCar=null){
   matches.sort((a,b)=>Number(b.market==='EG')-Number(a.market==='EG'));
   if(!matches.length){
    scheduleStatus.textContent='لسه مفيش جدول موثّق للموديل ده في المكتبة.';
+   const notes=(index.review_notes??[]).filter(n=>n.show_reference&&scheduleMatches(car.type,n.make)&&scheduleMatches(car.model,n.model));
+   for(const n of notes){
+    try{
+     const url=new URL(n.source_url);
+     if(url.protocol!=='https:')continue;
+     scheduleBody.append(p('p',String(n.note||''),'schedule-metadata'));
+     const a=p('a','افتح مرجع دليل المالك','schedule-source');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';scheduleBody.append(a);
+    }catch{}
+   }
    return;
   }
   scheduleStatus.textContent=matches.length>1?'اختار الجدول المطابق لكود عربيتك والسوق.':'جدول مرجعي متاح للموديل ده. راجع نطاقه قبل الاستخدام.';
