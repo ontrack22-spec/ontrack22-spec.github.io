@@ -7,7 +7,7 @@ let catalogDeveloperMode=catalogQuery.get('ai')==='maintenance-batch'||catalogQu
 const publicCatalogOpen=el('public-catalog-open');
 publicCatalogOpen.addEventListener('click',()=>{location.hash='catalog'});
 el('catalog-batch-research').parentElement.hidden=!catalogDeveloperMode;
-let tapCount=0,tapStart=0,tapLast=0,catalogBrand=null,catalogModel=null,catalogRefs=null,catalogBrandsReady=false,catalogRequest=0;
+let tapCount=0,tapStart=0,tapLast=0,catalogBrand=null,catalogModel=null,catalogRefs=null,catalogBrandsReady=false,catalogRequest=0,catalogReviewNotes=[];
 catalogTrigger.addEventListener('click',()=>{
  if(location.hash!=='#cars')return;
  const now=performance.now();
@@ -72,6 +72,9 @@ function drawCatalog(){
    const research=button('نسخ لينك البحث','light',()=>copyCatalogLink(brand,label));
    research.setAttribute('aria-label','نسخ لينك البحث عن '+label);
    if(catalogDeveloperMode)actions.append(research);
+   if(!matches.length&&catalogReviewNotes.some(n=>n.show_reference&&scheduleMatches(brand,n.make)&&scheduleMatches(label,n.model))){
+    actions.append(button('مرجع دليل المالك','light',()=>void openSchedule({type:brand,model:label})));
+   }
    if(matches.length){
     const open=button('افتح الجدول','',()=>void openSchedule({type:brand,model:label}));
     open.setAttribute('aria-label','افتح جدول '+label);
@@ -118,7 +121,7 @@ function catalogNavigation(){
  void readScheduleJson('index.json').then(index=>{
   if(ticket!==catalogRequest)return;
   if(index.schema_version!==1||!Array.isArray(index.schedules))throw Error('index');
-  catalogRefs=index.schedules;drawCatalog();
+  catalogRefs=index.schedules;catalogReviewNotes=Array.isArray(index.review_notes)?index.review_notes:[];drawCatalog();
  }).catch(()=>{if(ticket===catalogRequest){catalogRefs=null;drawCatalog()}});
 }
 el('catalog-back').addEventListener('click',()=>{if(catalogModel)setCatalogBrand(catalogBrand);else if(catalogBrand)setCatalogBrand(null);else location.hash='cars'});
