@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "id": "citroen-c5-x7-handbook-int",
+  "make": "سيتروين",
+  "model": "C5",
+  "scope": {
+    "market": "INT",
+    "variant": "C5 X7 · دليل 2012–2014 · خارج مصر",
+    "year": null,
+    "engine": null,
+    "transmission": null
+  },
+  "source": {
+    "type": "manufacturer_handbook_mirror",
+    "publisher": "Citroën C5 Owner’s Handbook 2012–2014 (نسخة إنجليزية)",
+    "url": "https://manualzz.com/doc/67706972/citro%C3%ABn-c5-01-06-2012---31-10-2014-owner-manual",
+    "page": 169
+  },
+  "coverage": "source_excerpt",
+  "verified_on": "2026-12-31",
+  "auto_apply": false,
+  "distance_unit": "km",
+  "trigger": "whichever_first",
+  "format": "interval_excerpt",
+  "items": [
+    {
+      "item": "engine_oil_level",
+      "label": "فحص مستوى زيت المحرك والتزويد عند الحاجة",
+      "action": "inspect",
+      "distance": 5000
+    }
+  ],
+  "notes_ar": [
+    "دليل المالك لفترة التسجيل الأولى يونيو ٢٠١٢ إلى أكتوبر ٢٠١٤؛ السوق المصري غير موثّق. لا يخص C5 Aircross أو C5 X.",
+    "ده فحص مستوى الزيت، مش تغيير الزيت. الدليل يحيل مواعيد تغيير الزيت إلى كتيب الصيانة المنفصل؛ لم نتحقق من جدوله التفصيلي."
+  ]
+}
