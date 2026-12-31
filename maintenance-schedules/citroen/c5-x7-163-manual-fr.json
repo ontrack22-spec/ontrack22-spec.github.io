@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "id": "citroen-c5-x7-163-manual-fr-idgarages",
+  "make": "سيتروين",
+  "model": "C5",
+  "scope": {
+    "market": "FR",
+    "variant": "C5 X7 2.0 HDi 163 · مانيوال 6",
+    "year": null,
+    "engine": "2.0 HDi 163 ch FAP",
+    "transmission": "مانيوال 6"
+  },
+  "source": {
+    "type": "independent_service_plan",
+    "publisher": "idGarages France (خطة صيانة مستقلة)",
+    "url": "https://www.idgarages.com/fr-fr/entretien/citroen/carnet-entretien-citroen-c5-2"
+  },
+  "coverage": "source_excerpt",
+  "verified_on": "2026-12-31",
+  "auto_apply": false,
+  "distance_unit": "km",
+  "format": "interval_excerpt",
+  "items": [
+    {
+      "item": "engine_oil",
+      "label": "زيت المحرك",
+      "action": "replace",
+      "distance": 30000,
+      "months": 12
+    },
+    {
+      "item": "oil_filter",
+      "label": "فلتر الزيت",
+      "action": "replace",
+      "distance": 30000,
+      "months": 12
+    },
+    {
+      "item": "oil_drain_gasket",
+      "label": "وردة طبة الزيت",
+      "action": "replace",
+      "distance": 30000,
+      "months": 12
+    },
+    {
+      "item": "air_filter",
+      "label": "فلتر هواء المحرك",
+      "action": "replace",
+      "distance": 30000,
+      "months": 12
+    },
+    {
+      "item": "cabin_filter",
+      "label": "فلتر التكييف/المقصورة",
+      "action": "replace",
+      "distance": 30000,
+      "months": 24
+    },
+    {
+      "item": "fuel_filter",
+      "label": "فلتر السولار",
+      "action": "replace",
+      "first": {
+        "distance": 30000
+      },
+      "distance": 60000
+    },
+    {
+      "item": "brake_fluid",
+      "label": "سائل الفرامل وتنفيس الدائرة",
+      "action": "replace",
+      "months": 24
+    },
+    {
+      "item": "timing_belt_kit",
+      "label": "طقم سير الكاتينة",
+      "action": "replace",
+      "first": {
+        "distance": 180000,
+        "months": 120
+      }
+    },
+    {
+      "item": "accessory_belt",
+      "label": "سير الملحقات والبكر",
+      "action": "replace",
+      "first": {
+        "distance": 180000,
+        "months": 120
+      }
+    },
+    {
+      "item": "water_pump",
+      "label": "طلمبة المياه",
+      "action": "replace",
+      "first": {
+        "distance": 180000,
+        "months": 120
+      }
+    },
+    {
+      "item": "diagnostics",
+      "label": "فحص إلكتروني وإعادة ضبط مؤشر الصيانة",
+      "action": "inspect",
+      "distance": 30000,
+      "months": 12
+    }
+  ],
+  "notes_ar": [
+    "خطة idGarages الفرنسية المستقلة للنسخة المذكورة، وليست كتيب صيانة سيتروين المصري أو جدولًا معتمدًا من الوكيل.",
+    "المصدر يعرض مواعيد حسب المسافة وحسب الزمن في قائمتين منفصلتين؛ البنود العامة مأخوذة من وصف الصيانة العامة. لا تعمم على محركات أو نواقل أخرى.",
+    "فترات الكاتينة وطلمبة المياه هي أول موعد ظاهر بالمصدر؛ لا نستنتج منها تكرارًا بعد ذلك.",
+    "الصيانة العامة تشمل أيضًا ضبط المستويات وضغط الإطارات حسب الحاجة. لم تُدرج فترات غير منشورة."
+  ]
+}
