@@ -4,10 +4,10 @@
   "catalog_source": "../car-models.js",
   "catalog_models": 1112,
   "catalog_makes": 85,
-  "models_with_any_reference": 131,
+  "models_with_any_reference": 132,
   "models_with_egypt_reference": 41,
-  "schedule_documents": 162,
-  "unverified_model_count": 981,
+  "schedule_documents": 163,
+  "unverified_model_count": 980,
   "default_for_unlisted_catalog_models": "not_verified",
   "schedules": [
     {
@@ -1467,6 +1467,15 @@
       "variant": "e-tron GT · موديل 2025 أمريكي كهربائي",
       "source_type": "manufacturer",
       "coverage": "published_matrix_extract"
+    },
+    {
+      "make": "شيفروليه",
+      "model": "لانوس (Lanos)",
+      "path": "chevrolet/lanos-t100-bl3-int.json",
+      "market": "INT",
+      "variant": "Daewoo T100 BL3 · خارج مصر",
+      "source_type": "manufacturer_service_manual",
+      "coverage": "published_matrix_extract"
     }
   ],
   "review_notes": [
@@ -2158,7 +2167,7 @@
       "market": "EG",
       "status": "not_verified",
       "checked_on": "2026-12-31",
-      "show_reference": true,
+      "show_reference": false,
       "source_url": "https://www.chevroletarabia.com/eg-en/owners-manual",
       "note": "صفحة دليل المالك لشيفروليه مصر. لم يُتحقق من جدول بنود الصيانة الخاص بلانوس حسب السنة والمحرك، فلا تُستخدم كمواعيد صيانة مؤكدة."
     }
