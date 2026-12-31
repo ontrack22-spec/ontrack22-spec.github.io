@@ -1,0 +1,594 @@
+{
+  "schema_version": 1,
+  "id": "chevrolet-lanos-t100-bl3-int",
+  "make": "شيفروليه",
+  "model": "لانوس (Lanos)",
+  "scope": {
+    "market": "INT",
+    "variant": "Daewoo T100 BL3 · خارج مصر",
+    "year": null,
+    "engine": null,
+    "transmission": null
+  },
+  "source": {
+    "type": "manufacturer_service_manual",
+    "publisher": "Daewoo Motor Co. service manual (Korea)",
+    "url": "https://technirevue.com/revue_technique/revue-technique-daewoo-lanos.pdf#page=21",
+    "page": "0B-11–0B-12"
+  },
+  "coverage": "published_matrix_extract",
+  "verified_on": "2026-12-31",
+  "auto_apply": false,
+  "distance_unit": "km",
+  "trigger": "whichever_first",
+  "format": "checkpoint_matrix",
+  "checkpoints": [
+    {
+      "distance": 1000
+    },
+    {
+      "distance": 10000,
+      "months": 6
+    },
+    {
+      "distance": 20000,
+      "months": 12
+    },
+    {
+      "distance": 30000,
+      "months": 18
+    },
+    {
+      "distance": 40000,
+      "months": 24
+    },
+    {
+      "distance": 50000,
+      "months": 30
+    },
+    {
+      "distance": 60000,
+      "months": 36
+    },
+    {
+      "distance": 70000,
+      "months": 42
+    },
+    {
+      "distance": 80000,
+      "months": 48
+    },
+    {
+      "distance": 90000,
+      "months": 54
+    },
+    {
+      "distance": 100000,
+      "months": 60
+    }
+  ],
+  "items": [
+    {
+      "item": "drive_belts",
+      "label": "سيور الدينامو والباور",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          10
+        ],
+        "replace": [
+          6
+        ]
+      }
+    },
+    {
+      "item": "engine_oil_filter",
+      "label": "زيت المحرك وفلتر الزيت",
+      "actions": {
+        "inspect": [
+          0
+        ],
+        "replace": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    },
+    {
+      "item": "cooling_hoses",
+      "label": "دورة التبريد والخراطيم",
+      "actions": {
+        "inspect": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    },
+    {
+      "item": "coolant",
+      "label": "سائل التبريد",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          5,
+          7,
+          9,
+          10
+        ],
+        "replace": [
+          4,
+          8
+        ]
+      }
+    },
+    {
+      "item": "fuel_filter",
+      "label": "فلتر الوقود",
+      "actions": {
+        "replace": [
+          4,
+          8
+        ]
+      }
+    },
+    {
+      "item": "fuel_lines",
+      "label": "خطوط ووصلات الوقود",
+      "actions": {
+        "inspect": [
+          2,
+          4,
+          6,
+          8,
+          10
+        ]
+      }
+    },
+    {
+      "item": "air_filter",
+      "label": "فلتر هواء المحرك",
+      "actions": {
+        "inspect": [
+          1,
+          2,
+          3,
+          5,
+          6,
+          7,
+          9,
+          10
+        ],
+        "replace": [
+          4,
+          8
+        ]
+      }
+    },
+    {
+      "item": "ignition_timing",
+      "label": "توقيت الإشعال",
+      "actions": {
+        "inspect": [
+          2,
+          4,
+          6,
+          8,
+          10
+        ]
+      }
+    },
+    {
+      "item": "spark_plugs",
+      "label": "البوجيهات",
+      "actions": {
+        "inspect": [
+          1,
+          3,
+          5,
+          7,
+          9
+        ],
+        "replace": [
+          2,
+          4,
+          6,
+          8,
+          10
+        ]
+      }
+    },
+    {
+      "item": "dis_module",
+      "label": "وحدة الإشعال DIS",
+      "actions": {
+        "inspect": [
+          2,
+          4,
+          6,
+          8,
+          10
+        ]
+      }
+    },
+    {
+      "item": "charcoal_canister",
+      "label": "علبة أبخرة الوقود وخطوطها",
+      "actions": {
+        "inspect": [
+          4,
+          8
+        ]
+      }
+    },
+    {
+      "item": "pcv",
+      "label": "تهوية علبة المرفق PCV",
+      "actions": {
+        "inspect": [
+          3,
+          6,
+          9
+        ]
+      }
+    },
+    {
+      "item": "timing_belt",
+      "label": "سير الكاتينة",
+      "actions": {
+        "inspect": [
+          6
+        ],
+        "replace": [
+          9
+        ]
+      }
+    },
+    {
+      "item": "exhaust",
+      "label": "الشكمان وحوامله",
+      "actions": {
+        "inspect": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    },
+    {
+      "item": "brake_clutch_fluid",
+      "label": "سائل الفرامل والدبرياج",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          7,
+          8,
+          10
+        ],
+        "replace": [
+          3,
+          6,
+          9
+        ]
+      }
+    },
+    {
+      "item": "rear_drums",
+      "label": "طنابير وتيل الفرامل الخلفية",
+      "actions": {
+        "inspect": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    },
+    {
+      "item": "front_brakes",
+      "label": "ديسكات وتيل الفرامل الأمامية",
+      "actions": {
+        "inspect": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    },
+    {
+      "item": "parking_brake",
+      "label": "فرامل اليد",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    },
+    {
+      "item": "brake_lines",
+      "label": "مواسير ووصلات الفرامل والسيرفو",
+      "actions": {
+        "inspect": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    },
+    {
+      "item": "rear_bearings",
+      "label": "بلي العجل الخلفي والخلوص",
+      "actions": {
+        "inspect": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    },
+    {
+      "item": "manual_gear_oil",
+      "label": "زيت الفتيس المانيوال",
+      "actions": {
+        "inspect": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    },
+    {
+      "item": "pedal_play",
+      "label": "خلوص دواسة الدبرياج والفرامل",
+      "actions": {
+        "inspect": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    },
+    {
+      "item": "auto_gear_fluid",
+      "label": "زيت الفتيس الأوتوماتيك",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    },
+    {
+      "item": "chassis_bolts",
+      "label": "مسامير وصواميل الشاسيه والقاعدة",
+      "actions": {
+        "inspect": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    },
+    {
+      "item": "tires",
+      "label": "حالة وضغط الإطارات",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    },
+    {
+      "item": "steering",
+      "label": "الدركسيون ووصلاته",
+      "actions": {
+        "inspect": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    },
+    {
+      "item": "power_steering",
+      "label": "زيت الباور وخطوطه",
+      "actions": {
+        "inspect": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    },
+    {
+      "item": "cv_boots",
+      "label": "جلود الكبالن",
+      "actions": {
+        "inspect": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    },
+    {
+      "item": "seat_belts",
+      "label": "أحزمة الأمان وأقفالها ونقاط تثبيتها",
+      "actions": {
+        "inspect": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    },
+    {
+      "item": "locks_hinges",
+      "label": "الأقفال والمفصلات وقفل الكبوت",
+      "actions": {
+        "inspect": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    }
+  ],
+  "notes_ar": [
+    "مرجع دايو T100 BL3 خارج مصر؛ بلد السوق وسنة السيارة غير محددين في الدليل. ليس جدول الوكيل المصري، وطابق المحرك والفتيس قبل الاستخدام.",
+    "I تعني فحصًا والتصحيح عند الحاجة، وR تعني تغييرًا. دليل المصدر يضع فحص الزيت والفلتر عند ١٠٠٠ كم.",
+    "في التشغيل الشاق يذكر الدليل تغيير الزيت والفلتر كل ٥٠٠٠ كم أو ٣ أشهر، أيهما أولًا. فلتر الهواء يُفحص أكثر مع الأتربة.",
+    "في ظروف التشغيل الشاقة المحددة بالدليل، زيت وفلتر الأوتوماتيك كل ٧٥٠٠٠ كم. سائل الفرامل/الدبرياج كل ١٥٠٠٠ كم في ظروف الطرق الجبلية أو جر المقطورة المذكورة.",
+    "زوايا العجل تُفحص عند ظهور حالة غير طبيعية، وليست موعد تغيير دوريًا."
+  ]
+}
