@@ -6,7 +6,7 @@
   "catalog_makes": 85,
   "models_with_any_reference": 133,
   "models_with_egypt_reference": 41,
-  "schedule_documents": 164,
+  "schedule_documents": 166,
   "unverified_model_count": 979,
   "default_for_unlisted_catalog_models": "not_verified",
   "schedules": [
@@ -1484,6 +1484,24 @@
       "market": "INT",
       "variant": "C5 X7 · دليل 2012–2014 · خارج مصر",
       "source_type": "manufacturer_handbook_mirror",
+      "coverage": "source_excerpt"
+    },
+    {
+      "make": "سيتروين",
+      "model": "C5",
+      "path": "citroen/c5-x7-138-auto-fr.json",
+      "market": "FR",
+      "variant": "C5 X7 2.0 HDi 138 · أوتوماتيك 6",
+      "source_type": "independent_service_plan",
+      "coverage": "source_excerpt"
+    },
+    {
+      "make": "سيتروين",
+      "model": "C5",
+      "path": "citroen/c5-x7-163-manual-fr.json",
+      "market": "FR",
+      "variant": "C5 X7 2.0 HDi 163 · مانيوال 6",
+      "source_type": "independent_service_plan",
       "coverage": "source_excerpt"
     }
   ],
