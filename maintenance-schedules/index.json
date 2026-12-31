@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_updated": "2026-12-30",
+  "last_updated": "2026-12-31",
   "catalog_source": "../car-models.js",
   "catalog_models": 1112,
   "catalog_makes": 85,
@@ -2151,6 +2151,16 @@
       "status": "not_verified",
       "source_url": "https://www.audi.co.uk/en/owners/service-and-maintenance/recommended-service-schedules/",
       "note": "لم يتحقق جدول تفصيلي مطابق لهذا الموديل والسنة والسوق المصري؛ لا يعمم جدول أودي أمريكا."
+    },
+    {
+      "make": "شيفروليه",
+      "model": "لانوس (Lanos)",
+      "market": "EG",
+      "status": "not_verified",
+      "checked_on": "2026-12-31",
+      "show_reference": true,
+      "source_url": "https://www.chevroletarabia.com/eg-en/owners-manual",
+      "note": "صفحة دليل المالك لشيفروليه مصر. لم يُتحقق من جدول بنود الصيانة الخاص بلانوس حسب السنة والمحرك، فلا تُستخدم كمواعيد صيانة مؤكدة."
     }
   ]
 }
